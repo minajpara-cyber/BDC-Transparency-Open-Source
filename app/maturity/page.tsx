@@ -5,6 +5,7 @@ import Link from "next/link";
 import MaturityWallChart from "@/components/MaturityWallChart";
 import StatCard from "@/components/StatCard";
 import CsvDownloadButton from "@/components/CsvDownloadButton";
+import { bucketPctKey as pctKey, bucketShortLabel as bucketLabel } from "@/lib/maturityBuckets";
 import { managerOf } from "@/lib/managerMap";
 import {
   maturityAggregate,
@@ -31,10 +32,6 @@ const BEHIND = (() => {
 function listText(items: string[]): string {
   return items.length < 2 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
-
-// column key for a bucket — mirrors the python: "<=2025"->le2025, "2033+"->2033plus
-const pctKey = (b: string) => `pct_${b.replace("<=", "le").replace("+", "plus")}`;
-const bucketLabel = (b: string) => (b === "<=2025" ? "≤25" : b === "2033+" ? "’33+" : `’${b.slice(2)}`);
 
 type SortKey = "ticker" | "debt_cost_m" | "wavg_years" | "pct_near24m" | string;
 
@@ -228,7 +225,7 @@ export default function MaturityPage() {
                       style={{ color: "#a5b4fc" }} title={`${managerOf(r.ticker)} · open ${r.ticker}`}>
                       {r.ticker}
                     </Link>
-                    <span className="ml-1.5" style={{ color: "#5b5b78" }}>{managerOf(r.ticker)}</span>
+                    <span className="ml-1.5" style={{ color: "var(--ink-4)" }}>{managerOf(r.ticker)}</span>
                   </td>
                   <td className="px-2.5 py-2 text-right tabular-nums font-medium text-white"
                     style={{ borderRight: "1px solid #1e1e2e" }} title={`coverage ${r.coverage_pct}% of debt dated`}>
@@ -238,7 +235,7 @@ export default function MaturityPage() {
                     const v = (r as unknown as Record<string, number>)[pctKey(b)] ?? 0;
                     return (
                       <td key={b} className="px-2.5 py-2 text-right tabular-nums"
-                        style={{ background: heat(v, maxPct), color: v >= 1 ? "#fafafa" : "#5b5b78" }}>
+                        style={{ background: heat(v, maxPct), color: v >= 1 ? "#fafafa" : "var(--ink-4)" }}>
                         {v >= 0.1 ? v.toFixed(1) : "·"}
                       </td>
                     );
@@ -255,7 +252,7 @@ export default function MaturityPage() {
             </tbody>
           </table>
         </div>
-        <p className="text-xs mt-3" style={{ color: "#6b6b88" }}>
+        <p className="text-xs mt-3" style={{ color: "var(--ink-4)" }}>
           Cells are % of each BDC&apos;s dated loan book (debt investments at amortized cost); shading scales with magnitude. &quot;≤24mo&quot; sums the
           {" "}{asOfYear} and {asOfYear + 1}{" "}columns. &quot;WAvg&quot; is the cost-weighted average years to maturity.
           {maturityMeta.excluded.length > 0 && (

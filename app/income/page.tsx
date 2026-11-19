@@ -384,7 +384,7 @@ export default function IncomePage() {
           <StatCard label="Lost — estimated from last mark" value={`${(pikLedgerMeta.pooled_lost_pct ?? 0).toFixed(0)}%`}
             sub="exits below par, valued at the last reported mark" color="#fca5a5" />
         </div>
-        <p className="text-xs mb-4 max-w-5xl" style={{ color: "#6b6b88" }}>
+        <p className="text-xs mb-4 max-w-5xl" style={{ color: "var(--ink-4)" }}>
           Coverage: PIK status is shown in the filings for{" "}
           {(pikLedgerMeta.latest_pik_observation_coverage_pct ?? 0).toFixed(1)}% of the book&apos;s cost in the
           latest quarter and {(pikLedgerMeta.window_pik_observation_coverage_pct ?? 0).toFixed(1)}% over the whole
@@ -448,7 +448,7 @@ export default function IncomePage() {
         <div className="mt-4">
           <NavPerShareChart points={navPerShare} defaultTickers={navDefault} />
         </div>
-        <p className="text-xs mt-3 max-w-4xl" style={{ color: "#6b6b88" }}>
+        <p className="text-xs mt-3 max-w-4xl" style={{ color: "var(--ink-4)" }}>
           PIK collected in cash is shown only where a BDC reports it separately on its cash-flow statement
           {arcc && arcc.pik_collected_m != null ? ` (ARCC: $${arcc.pik_collected_m.toFixed(0)}m of $${arcc.pik_m.toFixed(0)}m over the last four quarters)` : ""};
           elsewhere it is folded into repayment proceeds. Spillover comes from each BDC&apos;s 10-K tax note (XBRL),

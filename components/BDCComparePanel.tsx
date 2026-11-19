@@ -297,7 +297,7 @@ export default function BDCComparePanel({
         <div>
           <div className="text-xs font-semibold uppercase tracking-wider mb-1.5" style={{ color: "#8b8ba8" }}>
             Watchlist severity{" "}
-            <span className="normal-case font-normal" style={{ color: "#6b6b88" }}>
+            <span className="normal-case font-normal" style={{ color: "var(--ink-4)" }}>
               · share of debt cost in pre-non-accrual stress tiers
             </span>
           </div>
@@ -308,7 +308,7 @@ export default function BDCComparePanel({
         <div>
           <div className="text-xs font-semibold uppercase tracking-wider mb-1.5" style={{ color: "#8b8ba8" }}>
             BDCs ({selectedBdcs.length} / {SERIES_COLORS.length}) ·{" "}
-            <span style={{ color: seriesCount > MAX_SERIES - 1 ? "#f59e0b" : "#6b6b88" }}>
+            <span style={{ color: seriesCount > MAX_SERIES - 1 ? "#f59e0b" : "var(--ink-4)" }}>
               {seriesCount} / {MAX_SERIES}{" "}lines
             </span>
           </div>
@@ -466,7 +466,7 @@ export default function BDCComparePanel({
         </div>
 
         {selectedMetrics.some((m) => METRIC_META[m].group === "watchlist") && (
-          <p className="text-xs mt-3" style={{ color: "#6b6b88" }}>
+          <p className="text-xs mt-3" style={{ color: "var(--ink-4)" }}>
             Watchlist tiers score positions that are <span className="text-white">not yet on non-accrual</span>{" "}for
             pre-default stress (mark level and trajectory, cash→PIK flips, par cuts), shown as a share of
             debt at amortized cost. Each line is &quot;at this severity <span className="text-white">or worse</span>&quot;:{" "}

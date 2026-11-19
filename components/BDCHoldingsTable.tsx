@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import SortableTable, { Column } from "@/components/SortableTable";
-import { holdings, holdingsAsOf, holdingsAsOfByTicker, type Holding } from "@/data/bdc_holdings";
+import type { Holding } from "@/data/bdc_holdings";
 
 // Canonical capital-structure buckets, senior -> junior. A borrower aggregated
 // across tranches can carry several (e.g. "1st Lien · Equity"), so the holding's
@@ -38,20 +38,25 @@ interface DisplayRow {
 }
 
 function markCents(m: number | null) {
-  if (m === null) return <span style={{ color: "#52526a" }}>—</span>;
+  if (m === null) return <span style={{ color: "var(--ink-4)" }}>—</span>;
   const c = Math.round(m * 100);
   const color = m < 0.8 ? "#ef4444" : m < 0.9 ? "#f59e0b" : m < 0.97 ? "#eab308" : "#9ca3af";
   return <span style={{ color }}>{c}¢</span>;
 }
 
-export default function BDCHoldingsTable({ ticker }: { ticker: string }) {
+// `holdings` is this BDC's rows only: the server page filters data/bdc_holdings,
+// so a BDC page does not ship every BDC's top 200 to the browser.
+export default function BDCHoldingsTable({ ticker, holdings: all, asOf }: {
+  ticker: string;
+  holdings: Holding[];
+  asOf: string;
+}) {
   const [q, setQ] = useState("");
   // Multi-select set of structure tokens. Empty = no structure filter (show all,
   // consolidated by borrower). Non-empty = break borrowers into the selected slices.
   const [structures, setStructures] = useState<Set<string>>(new Set());
   const [flag, setFlag] = useState<"all" | "na" | "pik">("all");
 
-  const all = useMemo(() => holdings.filter((h) => h.ticker === ticker), [ticker]);
   const sliceMode = structures.size > 0;
 
   // How many of THIS BDC's borrowers hold each structure token. Drives the
@@ -129,7 +134,7 @@ export default function BDCHoldingsTable({ ticker }: { ticker: string }) {
         <div className="flex items-center gap-1.5 pl-5">
           <span aria-hidden style={{ color: "#3f3f5a" }}>└</span>
           <span style={{ color: "#a5b4fc" }}>{h.structure}</span>
-          <span className="text-xs whitespace-nowrap" style={{ color: "#52526a" }}>
+          <span className="text-xs whitespace-nowrap" style={{ color: "var(--ink-4)" }}>
             · {h.n_tranches} tranche{h.n_tranches > 1 ? "s" : ""}
           </span>
           {h.na ? <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold" style={{ background: "#ef444422", color: "#fca5a5", border: "1px solid #ef444455" }}>NA</span> : null}
@@ -139,12 +144,12 @@ export default function BDCHoldingsTable({ ticker }: { ticker: string }) {
         <div>
           <div className="flex items-center gap-1.5">
             {h.slug
-              ? <Link href={`/borrowers/${h.slug}`} className="text-indigo-300 hover:text-indigo-200">{h.name}</Link>
+              ? <Link href={`/borrowers/${h.slug}`} prefetch={false} className="text-indigo-300 hover:text-indigo-200">{h.name}</Link>
               : <span className="text-white">{h.name}</span>}
             {h.na ? <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold" style={{ background: "#ef444422", color: "#fca5a5", border: "1px solid #ef444455" }}>NA</span> : null}
             {h.pik ? <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold" style={{ background: "#f59e0b22", color: "#fcd34d", border: "1px solid #f59e0b55" }}>PIK</span> : null}
           </div>
-          <div className="text-xs" style={{ color: "#52526a" }}>
+          <div className="text-xs" style={{ color: "var(--ink-4)" }}>
             {h.legal_name ? `${h.legal_name} · ` : ""}{h.n_tranches} tranche{h.n_tranches > 1 ? "s" : ""}{h.isSlice ? " in slice" : ""}
           </div>
         </div>
@@ -164,7 +169,7 @@ export default function BDCHoldingsTable({ ticker }: { ticker: string }) {
     { key: "maturity", label: "Nearest mat.", sortable: true, align: "right", render: (h) => <span className="text-xs tabular-nums" style={{ color: "#8b8ba8" }}>{h.maturity ?? "—"}</span> },
   ];
 
-  const inputStyle = { background: "#0d0d14", border: "1px solid #2d2d50", borderRadius: 8, color: "#e5e7eb" };
+  const inputStyle = { background: "#0d0d14", border: "1px solid var(--control-border)", borderRadius: 8, color: "#e5e7eb" };
 
   return (
     <div className="mb-6">
@@ -172,7 +177,7 @@ export default function BDCHoldingsTable({ ticker }: { ticker: string }) {
         <div>
           <h2 className="text-lg font-semibold text-white">Top exposures</h2>
           <p className="text-xs" style={{ color: "#8b8ba8" }}>
-            {ticker}&apos;s largest credits from parsed SOI, aggregated by borrower across tranches · top {all.length} by total fair value · as of {holdingsAsOfByTicker[ticker] ?? holdingsAsOf}
+            {ticker}&apos;s largest credits from its parsed filings, aggregated by borrower across tranches · top {all.length} by total fair value · as of {asOf}
             {!sliceMode && <> · click <ChevronRight size={11} className="inline -mt-0.5" aria-label="the arrow" /> to break a borrower into its position types</>}
           </p>
         </div>
@@ -183,7 +188,7 @@ export default function BDCHoldingsTable({ ticker }: { ticker: string }) {
 
       {/* Structure type — multi-select. Pick one or several buckets to combine. */}
       <div className="flex flex-wrap items-center gap-2 mb-2">
-        <span className="text-xs uppercase tracking-wider mr-0.5" style={{ color: "#6b6b88" }}>Structure</span>
+        <span className="text-xs uppercase tracking-wider mr-0.5" style={{ color: "var(--ink-4)" }}>Structure</span>
         {STRUCTURE_TOKENS.map((t) => {
           const active = structures.has(t);
           const count = structureCounts[t] ?? 0;

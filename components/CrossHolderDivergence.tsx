@@ -87,8 +87,8 @@ export default function CrossHolderDivergence() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search borrower…"
-          className="px-3 py-1.5 rounded-lg text-sm outline-none"
-          style={{ background: "#111118", border: "1px solid #2d2d50", color: "#e5e5f0", minWidth: 200 }}
+          className="px-3 py-1.5 rounded-lg text-sm"
+          style={{ background: "#111118", border: "1px solid var(--control-border)", color: "#e5e5f0", minWidth: 200 }}
         />
         <button
           onClick={() => setMajorityOnly((v) => !v)}
@@ -112,7 +112,7 @@ export default function CrossHolderDivergence() {
             ),
           )}
         </div>
-        <span className="text-xs ml-auto" style={{ color: "#6b6b88" }}>
+        <span className="text-xs ml-auto" style={{ color: "var(--ink-4)" }}>
           {rows.length} contested · {fmtM(totalAtRisk)} still accruing{nMajority ? ` · ${nMajority} where majority flagged` : ""}
         </span>
       </div>
@@ -143,7 +143,7 @@ export default function CrossHolderDivergence() {
                     <div className="font-semibold tabular-nums" style={{ color: r.consensus >= 0.5 ? "#ef4444" : "#eab308" }}>
                       {r.n_na}/{r.n_holders}
                     </div>
-                    <div className="text-xs" style={{ color: "#6b6b88" }}>NA</div>
+                    <div className="text-xs" style={{ color: "var(--ink-4)" }}>NA</div>
                   </td>
                   <td className="px-3 py-3 align-top">
                     <div className="flex flex-wrap gap-1.5">
@@ -185,7 +185,7 @@ export default function CrossHolderDivergence() {
           </table>
         </div>
       )}
-      <p className="text-xs mt-3" style={{ color: "#6b6b88" }}>
+      <p className="text-xs mt-3" style={{ color: "var(--ink-4)" }}>
         Borrowers matched by normalized name across covered BDCs (a conservative subset — different legal-entity names for the
         same credit may not link). Only loans count: a BDC is &quot;on non-accrual&quot; when one of its loans to the borrower is, and a
         preferred share that stopped accruing does not make a disagreement. Marks are each BDC&apos;s loan mark — fair value ÷ par of

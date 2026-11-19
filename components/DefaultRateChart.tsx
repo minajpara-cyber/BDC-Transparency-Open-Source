@@ -25,7 +25,7 @@ const SERIES: { key: keyof DefaultRateUniverse; label: string; color: string; da
   { key: "rate_non_accrual", label: "New non-accruals and Chapter 11 filings (observed)", color: "#a5b4fc" },
   { key: "rate_distressed_exit", label: "Distressed exits only (inferred from exit mark)", color: "#fca5a5", dash: "4 3" },
   { key: "count_rate", label: "Shadow rate by borrower count", color: "#fde68a", dash: "6 3" },
-  { key: "na_stock_pct", label: "Non-accrual stock, debt only (point in time)", color: "#6b7280", dash: "2 3" },
+  { key: "na_stock_pct", label: "Non-accrual stock, debt only (point in time)", color: "var(--ink-4)", dash: "2 3" },
 ];
 
 export default function DefaultRateChart({ data }: { data: DefaultRateUniverse[] }) {
@@ -52,7 +52,7 @@ export default function DefaultRateChart({ data }: { data: DefaultRateUniverse[]
               onClick={() => setOn(act ? on.filter((x) => x !== s.key) : [...on, s.key as string])}
               className="text-xs px-2 py-0.5 rounded border transition-all"
               style={{
-                background: act ? `${s.color}22` : "transparent",
+                background: act ? `color-mix(in srgb, ${s.color} 13%, transparent)` : "transparent",
                 borderColor: act ? s.color : "#2d2d45",
                 color: act ? s.color : "#9ca3af",
               }}>
@@ -62,7 +62,7 @@ export default function DefaultRateChart({ data }: { data: DefaultRateUniverse[]
         })}
       </div>
       {rows.length === 0 ? (
-        <div className="text-xs py-12 text-center" style={{ color: "#6b6b88" }}>
+        <div className="text-xs py-12 text-center" style={{ color: "var(--ink-4)" }}>
           No quarter has enough fully observed BDC windows to pool yet.
         </div>
       ) : (
@@ -70,9 +70,9 @@ export default function DefaultRateChart({ data }: { data: DefaultRateUniverse[]
           <ResponsiveContainer>
             <LineChart data={rows} margin={{ top: 10, right: 20, left: 0, bottom: 8 }}>
               <CartesianGrid stroke="#1e1e2e" vertical={false} />
-              <XAxis dataKey="period_end" tick={{ fill: "#6b6b88", fontSize: 11 }}
+              <XAxis dataKey="period_end" tick={{ fill: "var(--ink-4)", fontSize: 11 }}
                 tickFormatter={(v: string) => v.slice(0, 7)} minTickGap={28} />
-              <YAxis tick={{ fill: "#6b6b88", fontSize: 11 }} width={48}
+              <YAxis tick={{ fill: "var(--ink-4)", fontSize: 11 }} width={48}
                 tickFormatter={(v: number) => `${v.toFixed(0)}%`} domain={[0, "auto"]} />
               <Tooltip
                 contentStyle={{ background: "#0f0f16", border: "1px solid #2d2d45", fontSize: 12 }}

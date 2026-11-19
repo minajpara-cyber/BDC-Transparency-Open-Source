@@ -15,22 +15,23 @@ export default function Footer() {
               <span className="font-bold text-white">BDC Transparency</span>
             </div>
             <p className="text-sm mb-4" style={{ color: "#8b8ba8" }}>
-              Tracking software private credit across Business Development Companies. An open-source project
-              aggregating public data from SEC filings, BDC disclosures, and industry sources.
+              Loan-level private credit data on Business Development Companies, read from their own SEC
+              filings. An open-source project.
             </p>
-            <p className="text-xs" style={{ color: "#6b6b88" }}>
-              Data sourced from SEC EDGAR, BDC Schedule of Investments, and public filings.
-              Not investment advice. All data is for informational purposes only.
+            <p className="text-xs" style={{ color: "var(--ink-4)" }}>
+              Data from the BDCs&apos; 10-Q and 10-K filings and the SEC&apos;s BDC Data Sets; the{" "}
+              <Link href="/about#data-sources" className="underline hover:text-white">other sources</Link>{" "}
+              are listed on the About page. Not investment advice. All data is for informational purposes only.
             </p>
           </div>
 
-          <div>
+          <div className="print:hidden">
             <h4 className="text-sm font-semibold text-white mb-3">Navigate</h4>
             <ul className="space-y-2">
               {[
                 { href: "/", label: "Market Overview" },
                 { href: "/bdcs", label: "BDC List" },
-                { href: "/companies", label: "Portfolio Companies" },
+                { href: "/borrowers", label: "Borrower universe" },
                 { href: "/market", label: "Market Trends" },
                 { href: "/non-accruals", label: "Non-Accruals" },
               ].map((item) => (
@@ -43,12 +44,12 @@ export default function Footer() {
             </ul>
           </div>
 
-          <div>
+          <div className="print:hidden">
             <h4 className="text-sm font-semibold text-white mb-3">Resources</h4>
             <ul className="space-y-2">
               {[
                 { href: "https://www.sec.gov/data-research/sec-markets-data/bdc-data-sets", label: "SEC BDC Data Sets" },
-                { href: "https://efts.sec.gov/LATEST/search-index?q=%22schedule+of+investments%22&dateRange=custom&startdt=2025-01-01&forms=N-2", label: "SEC EDGAR Filings" },
+                { href: "https://www.sec.gov/edgar/search/#/q=%22schedule%20of%20investments%22&forms=10-K%2C10-Q", label: "SEC EDGAR 10-K/10-Q filings" },
                 { href: "/about", label: "About This Project" },
               ].map((item) => (
                 <li key={item.href}>
@@ -66,7 +67,7 @@ export default function Footer() {
             </ul>
             <div className="mt-4">
               <a
-                href="https://github.com/andylai119-prog/bdc-transparency-open-source"
+                href="https://github.com/minajpara-cyber/BDC-Transparency-Open-Source"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-sm transition-colors"
@@ -80,10 +81,10 @@ export default function Footer() {
         </div>
 
         <div className="border-t mt-8 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2" style={{ borderColor: "#1e1e2e" }}>
-          <p className="text-xs" style={{ color: "#6b6b88" }}>
-            © 2025 BDC Transparency. Open source under MIT License.
+          <p className="text-xs" style={{ color: "var(--ink-4)" }}>
+            © {siteMeta.generated_at.slice(0, 4)}{" "}BDC Transparency. Open source under MIT License.
           </p>
-          <p className="text-xs" style={{ color: "#6b6b88" }}>
+          <p className="text-xs" style={{ color: "var(--ink-4)" }}>
             Data as of {siteMeta.latest_quarter} ·{" "}
             <Link href="/about#data-notes" className="underline hover:text-white">Data notes</Link>
             {" "}· Not investment advice

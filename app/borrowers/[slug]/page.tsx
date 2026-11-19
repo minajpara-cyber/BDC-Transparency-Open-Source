@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -9,15 +10,14 @@ import { borrowerHistory, latestBookByTicker } from "@/data/borrowers_history";
 import { borrowerEnrichment } from "@/data/borrower_enrichment";
 import { splitCurrentHolders } from "@/lib/borrowerHolders";
 import BorrowerLoanTerms from "@/components/BorrowerLoanTerms";
-import * as loanData from "@/data/borrower_loans";
+import { borrowerLoans } from "@/data/borrower_loans";
+import { borrowerDisplayName, hasBorrowerPage } from "@/lib/borrowerPages";
+import { borrowerTitle } from "@/lib/routes";
 
 const SPONSOR_SLUGS = new Set(sponsorPages.map((s) => s.sponsor_slug));
-// The index names most pages by an entity-matcher key ("cambrex", "shelf", "22"); scripts/59 gives
-// each the filer's own name ("Cambrex Corporation"). A data file built before it has no titles.
-const { borrowerLoans, borrowerTitles = {} } = loanData as unknown as {
-  borrowerLoans: typeof loanData.borrowerLoans;
-  borrowerTitles?: Record<string, string>;
-};
+
+// Right edge of the sticky BDC column in the holder table, so rows scrolling under it stay legible.
+const STICKY_EDGE = "inset -1px 0 0 #1e1e2e";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -25,6 +25,14 @@ interface PageProps {
 
 export async function generateStaticParams() {
   return borrowers.map((b) => ({ slug: b.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const b = borrowers.find((x) => x.slug === slug);
+  // The page's own 404 conditions (below), as hasBorrowerPage mirrors them.
+  if (!b || !hasBorrowerPage(slug)) notFound();
+  return { title: borrowerTitle(borrowerDisplayName(b)) };
 }
 
 const fmtUSD = (v: number) => {
@@ -36,6 +44,8 @@ const fmtUSD = (v: number) => {
 
 export default async function BorrowerDetailPage({ params }: PageProps) {
   const { slug } = await params;
+  // These two 404 conditions are mirrored by hasBorrowerPage (lib/borrowerPages.ts),
+  // which keeps search and the /borrowers index from linking here: keep them in step.
   const b = borrowers.find((x) => x.slug === slug);
   if (!b) notFound();
 
@@ -161,7 +171,7 @@ export default async function BorrowerDetailPage({ params }: PageProps) {
             </span>
           )}
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-white mb-1">{borrowerTitles[slug] ?? b.name}</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-white mb-1">{borrowerDisplayName(b)}</h1>
         {b.sponsors && (
           <div className="text-sm mt-1 flex items-center gap-2 flex-wrap" style={{ color: "#d8b4fe" }}>
             <span style={{ color: "#8b8ba8" }}>Sponsor{b.sponsors.includes(";") ? "s" : ""}:</span>
@@ -203,7 +213,7 @@ export default async function BorrowerDetailPage({ params }: PageProps) {
                 }}>
                   {enr.sub_sector}
                 </span>
-                <span className="text-[10px] uppercase tracking-wider" style={{ color: "#6b6b88" }}>
+                <span className="text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-4)" }}>
                   curated profile
                 </span>
               </div>
@@ -218,15 +228,19 @@ export default async function BorrowerDetailPage({ params }: PageProps) {
         <StatCard label="Aggregate cost (latest)" value={fmtUSD(latestTotalCost)} />
         <StatCard
           label="FV / cost"
-          value={`${latestTotalCost ? ((100 * latestTotalFV) / latestTotalCost).toFixed(1) : "—"}%`}
-          color={latestTotalCost && latestTotalFV / latestTotalCost >= 0.98 ? "#22c55e" : latestTotalFV / latestTotalCost >= 0.9 ? "#eab308" : "#ef4444"}
+          value={latestTotalCost ? `${((100 * latestTotalFV) / latestTotalCost).toFixed(1)}%` : "—"}
+          tone={!latestTotalCost ? undefined : latestTotalFV / latestTotalCost < 0.9 ? "critical" : latestTotalFV / latestTotalCost < 0.98 ? "watch" : undefined}
+          toneLabel={!latestTotalCost ? undefined : latestTotalFV / latestTotalCost < 0.9 ? "below 90%" : latestTotalFV / latestTotalCost < 0.98 ? "below 98%" : undefined}
+          toneTitle="Flagged when the holders' combined fair value is below 98% of their cost, and more strongly below 90%"
         />
         {dispersion.length >= 2 && spreadCents !== null && (
           <StatCard
             label="Loan mark spread (latest)"
             value={`${spreadCents.toFixed(1)}¢`}
             sub={`${minMark?.toFixed(1)}¢ → ${maxMark?.toFixed(1)}¢ of par, ${dispersion.length} holders`}
-            color={spreadCents > 5 ? "#ef4444" : spreadCents > 2 ? "#eab308" : "#9ca3af"}
+            tone={spreadCents > 5 ? "critical" : spreadCents > 2 ? "watch" : undefined}
+            toneLabel={spreadCents > 5 ? "over 5¢ apart" : spreadCents > 2 ? "over 2¢ apart" : undefined}
+            toneTitle="Flagged when the highest and lowest holder marks are more than 2¢ of par apart, and more strongly above 5¢"
           />
         )}
       </div>
@@ -241,19 +255,20 @@ export default async function BorrowerDetailPage({ params }: PageProps) {
             <thead style={{ background: "#0f0f16", borderBottom: "1px solid #1e1e2e" }}>
               <tr>
                 {[
-                  ["BDC", ""], ["Period", ""], ["Cost", "Every instrument the BDC holds in the borrower"],
+                  ["BDC", ""],
+                  ["Loan mark", "Fair value ÷ par of the BDC's loans to the borrower, in cents per dollar of par. At the twelve BDCs whose schedules net the undrawn discount into a facility's fair value, a loan with an undrawn commitment is priced on its whole commitment. Equity and preferred are not in it."],
+                  ["Period", ""], ["Cost", "Every instrument the BDC holds in the borrower"],
                   ["Fair value", "Every instrument the BDC holds in the borrower"],
                   ["FV / cost", "Fair value as % of cost, every instrument"],
-                  ["Loan mark", "Fair value ÷ par of the BDC's loans to the borrower, in cents per dollar of par. At the twelve BDCs whose schedules net the undrawn discount into a facility's fair value, a loan with an undrawn commitment is priced on its whole commitment. Equity and preferred are not in it."],
                   ["Equity & other", "Preferred, common, warrants, units and fund interests: fair value, and fair value as % of cost"],
                   ["Non-accrual", "Whether a loan is on non-accrual"],
                   ["PIK", "Whether a loan pays interest in kind"],
-                ].map(([h, tip]) => (
+                ].map(([h, tip], col) => (
                   <th
                     key={h}
                     title={tip || undefined}
-                    className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-left whitespace-nowrap"
-                    style={{ color: "#8b8ba8" }}
+                    className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider text-left whitespace-nowrap${col === 0 ? " sticky left-0 z-10" : ""}`}
+                    style={col === 0 ? { color: "#8b8ba8", background: "#0f0f16", boxShadow: STICKY_EDGE } : { color: "#8b8ba8" }}
                   >
                     {h}
                   </th>
@@ -266,16 +281,14 @@ export default async function BorrowerDetailPage({ params }: PageProps) {
                 const fvcColor = fvc >= 98 ? "#22c55e" : fvc >= 90 ? "#eab308" : "#ef4444";
                 const markCent = r.debt_mark != null ? 100 * r.debt_mark : null;
                 const eqPct = r.equity_cost > 0 ? (100 * r.equity_fv) / r.equity_cost : null;
+                const rowBg = i % 2 === 0 ? "#111118" : "#0f0f16";
                 return (
                   <tr
                     key={r.ticker}
                     className="border-t"
-                    style={{
-                      borderColor: "#1a1a28",
-                      background: i % 2 === 0 ? "#111118" : "#0f0f16",
-                    }}
+                    style={{ borderColor: "#1a1a28", background: rowBg }}
                   >
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 sticky left-0 z-10" style={{ background: rowBg, boxShadow: STICKY_EDGE }}>
                       <Link
                         href={`/bdcs/${r.ticker.toLowerCase()}`}
                         className="font-mono font-semibold text-white hover:text-indigo-400"
@@ -283,7 +296,11 @@ export default async function BorrowerDetailPage({ params }: PageProps) {
                         {r.ticker}
                       </Link>
                     </td>
-                    <td className="px-4 py-3 text-xs font-mono" style={{ color: "#9ca3af" }}>
+                    <td className="px-4 py-3 text-sm" style={{ color: "#d1d5db" }}
+                        title={markCent === null ? noMarkReason(r) : undefined}>
+                      {markCent !== null ? `${markCent.toFixed(1)}¢` : noMarkLabel(r)}
+                    </td>
+                    <td className="px-4 py-3 text-xs font-mono whitespace-nowrap" style={{ color: "#9ca3af" }}>
                       {r.period_end}
                     </td>
                     <td className="px-4 py-3 text-sm text-white">{fmtUSD(r.cost)}</td>
@@ -291,17 +308,13 @@ export default async function BorrowerDetailPage({ params }: PageProps) {
                     <td className="px-4 py-3 text-sm font-semibold" style={{ color: fvcColor }}>
                       {fvc.toFixed(1)}%
                     </td>
-                    <td className="px-4 py-3 text-sm" style={{ color: "#d1d5db" }}
-                        title={markCent === null ? noMarkReason(r) : undefined}>
-                      {markCent !== null ? `${markCent.toFixed(1)}¢` : noMarkLabel(r)}
-                    </td>
                     <td className="px-4 py-3 text-sm" style={{ color: "#d1d5db" }}>
                       {r.equity_fv !== 0 || r.equity_cost > 0
                         ? `${fmtUSD(r.equity_fv)}${eqPct !== null ? ` · ${eqPct.toFixed(0)}% of cost` : ""}`
                         : "—"}
                     </td>
                     <td className="px-4 py-3 text-sm font-semibold" style={{
-                      color: r.is_non_accrual === 1 ? "#ef4444" : r.is_non_accrual === 0 ? "#9ca3af" : "#6b6b88",
+                      color: r.is_non_accrual === 1 ? "#ef4444" : r.is_non_accrual === 0 ? "#9ca3af" : "var(--ink-4)",
                     }}>
                       {r.is_non_accrual === 1 ? "YES" : r.is_non_accrual === 0 ? "no" : "—"}
                       {r.equity_na === 1 && (
@@ -312,7 +325,7 @@ export default async function BorrowerDetailPage({ params }: PageProps) {
                       )}
                     </td>
                     <td className="px-4 py-3 text-sm font-semibold" style={{
-                      color: r.has_pik === 1 ? "#f97316" : r.has_pik === 0 ? "#9ca3af" : "#6b6b88",
+                      color: r.has_pik === 1 ? "#f97316" : r.has_pik === 0 ? "#9ca3af" : "var(--ink-4)",
                     }}>
                       {r.has_pik === 1 ? "YES" : r.has_pik === 0 ? "no" : "—"}
                       {r.equity_pik === 1 && (
@@ -383,7 +396,7 @@ export default async function BorrowerDetailPage({ params }: PageProps) {
         </div>
       )}
 
-      <p className="text-xs mt-6" style={{ color: "#6b6b88" }}>
+      <p className="text-xs mt-6" style={{ color: "var(--ink-4)" }}>
         Source: SEC EDGAR 10-K / 10-Q Schedule of Investments parsing across our {Object.keys(latestBookByTicker).length}{" "}covered BDCs.
         Borrower-name dedup strips trailing footnote tokens (e.g. &quot;(2)(3)&quot;) so multiple
         loans to the same borrower roll up.

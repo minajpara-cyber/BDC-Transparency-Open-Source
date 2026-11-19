@@ -102,7 +102,7 @@ export default function DefaultRateTable({ rows, history }: {
                   style={{ color: sortKey === k ? "#a5b4fc" : "#8b8ba8", borderBottom: "1px solid #1e1e2e" }}>
                   {label} {sortKey === k ? (dir === "asc" ? "↑" : "↓") : ""}
                   {basis && (
-                    <div className="text-[10px] font-normal normal-case tracking-normal" style={{ color: "#6b6b88" }}>{basis}</div>
+                    <div className="text-[10px] font-normal normal-case tracking-normal" style={{ color: "var(--ink-4)" }}>{basis}</div>
                   )}
                 </th>
               ))}
@@ -114,7 +114,7 @@ export default function DefaultRateTable({ rows, history }: {
                 <td className="px-3 py-2 font-mono font-semibold whitespace-nowrap">
                   <Link href={`/bdcs/${r.ticker.toLowerCase()}`} className="hover:underline" style={{ color: "#a5b4fc" }}>{r.ticker}</Link>
                   {r.period_end !== latestPeriod && (
-                    <span className="ml-1 text-[10px] font-normal" style={{ color: "#6b6b88" }}>to {r.period_end.slice(0, 7)}</span>
+                    <span className="ml-1 text-[10px] font-normal" style={{ color: "var(--ink-4)" }}>to {r.period_end.slice(0, 7)}</span>
                   )}
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums font-semibold text-white" style={{ background: heat(r.default_rate, 14) }}>{pct(r.default_rate)}</td>
@@ -125,7 +125,7 @@ export default function DefaultRateTable({ rows, history }: {
                 <td className="px-3 py-2 text-right tabular-nums" style={{ color: "#9ca3af" }}>{pct(r.rate_pik_amendment)}</td>
                 <td className="px-3 py-2 text-right tabular-nums" style={{ color: "#9ca3af" }}
                   title={r.n_default != null && r.n_cohort != null ? `${r.n_default} of ${r.n_cohort} performing borrowers` : undefined}>{pct(r.count_rate, 1)}</td>
-                <td className="px-3 py-2 text-right tabular-nums" style={{ color: "#6b6b88" }}>{pct(r.na_stock_pct)}</td>
+                <td className="px-3 py-2 text-right tabular-nums" style={{ color: "var(--ink-4)" }}>{pct(r.na_stock_pct)}</td>
               </tr>
             ))}
           </tbody>

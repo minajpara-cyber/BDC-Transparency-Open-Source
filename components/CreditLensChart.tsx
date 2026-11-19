@@ -163,7 +163,7 @@ export default function CreditLensChart({
               yAxisId="overlay"
               dataKey="overlayValue"
               name={overlay.label}
-              stroke={overlay.color ?? "#6b7280"}
+              stroke={overlay.color ?? "var(--ink-4)"}
               strokeWidth={1.5}
               strokeDasharray="4 4"
               dot={false}

@@ -1,11 +1,10 @@
-"use client";
-
+// A server component: the home page renders a handful of figures from several
+// large datasets, so they are computed at build time and only the HTML ships.
 import Link from "next/link";
-import { useMemo } from "react";
 import { ArrowRight, AlertTriangle, TrendingDown, Clock, Users } from "lucide-react";
 import { siteMeta } from "@/data/site_meta";
 import { longTailReportingDate } from "@/lib/dataRelease";
-import { industryNaPool, matchedNaChange, naPoolExclusionText, priorQuarterEnd } from "@/lib/naCoverage";
+import { industryNaHeadline, industryNaPool, naChangeText, naPoolExclusionText } from "@/lib/naCoverage";
 import { bdcsHistory } from "@/data/bdcs_history";
 import { creditQuality } from "@/data/credit_quality";
 import { nonAccrualFlow } from "@/data/non_accrual_events";
@@ -47,7 +46,7 @@ const fmtM = (v: number | null) =>
   v == null ? "—" : v >= 1000 ? `$${(v / 1000).toFixed(1)}B` : `$${v.toFixed(0)}M`;
 
 export default function HomePage() {
-  const stats = useMemo(() => {
+  const stats = (() => {
     // Latest reported quarter per BDC (fiscal-year filers can lag a quarter)
     const latestByTicker = new Map<string, (typeof bdcsHistory)[number]>();
     for (const r of bdcsHistory) {
@@ -56,10 +55,11 @@ export default function HomePage() {
     }
     const totCost = [...latestByTicker.values()].reduce((s, r) => s + r.total_cost_b, 0);
 
-    const ind = creditQuality
-      .filter((r) => r.ticker === "industry")
-      .sort((a, b) => a.period_end.localeCompare(b.period_end));
-    const naNow = ind[ind.length - 1];
+    // Like-for-like change vs the calendar-previous quarter: both quarters re-pooled
+    // over the BDCs covered in both, so a BDC entering or leaving coverage can't
+    // pose as a trend, and a missing quarter can't be skipped over. /market reads
+    // the same helper.
+    const { latest: naNow, change: naChange } = industryNaHeadline(creditQuality);
 
     // Events at each BDC's OWN latest quarter — during reporting season a
     // single global latest_period would show only the early filers' events
@@ -86,17 +86,10 @@ export default function HomePage() {
     const removedUnknown = unresolved.filter((f) => f.event === "removed_unknown").length;
     const unknownStatus = unresolved.filter((f) => f.event === "unknown_status").length;
     const newFV = newNAs.some((f) => f.fv == null) ? null : newNAs.reduce((sum, f) => sum + (f.fv ?? 0), 0);
-    // Like-for-like change vs the calendar-previous quarter: both quarters re-pooled
-    // over the BDCs covered in both, so a BDC entering or leaving coverage can't
-    // pose as a trend, and a missing quarter can't be skipped over.
-    const naChange = matchedNaChange(creditQuality, naNow?.period_end, priorQuarterEnd(naNow?.period_end));
     return { totCost, naNow, naChange, newNAs, nNewGroups: newNAsRaw.length, cured, firstObserved, removedUnknown, unknownStatus, newFV };
-  }, []);
+  })();
 
-  const naDeltaBp = stats.naChange ? Math.round(stats.naChange.deltaPp * 100) : null;
-  const naChangeNote = stats.naChange == null || naDeltaBp == null
-    ? "Change vs prior quarter unavailable (too few BDCs covered in both)"
-    : `${naDeltaBp >= 0 ? "+" : ""}${naDeltaBp}bp vs prior qtr${stats.naChange.sameMembership ? "" : ` (same ${stats.naChange.nBdcs} BDCs)`}`;
+  const naChangeNote = naChangeText(stats.naChange);
   const topNear = [...maturityComparison].sort((a, b) => b.pct_near24m - a.pct_near24m).slice(0, 4);
   const oosTop = topValidationBucket();
   // Distress-exit league: a proxy, since exits are inferred from the holdings (see heading).
@@ -106,18 +99,23 @@ export default function HomePage() {
     .slice(0, 4);
 
   return (
-    <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Hero */}
       <div>
         <h1 className="text-2xl font-bold text-white">
           BDC credit, straight from the filings — {siteMeta.latest_quarter}
         </h1>
+        <p className="text-sm mt-1" style={{ color: "#d1d5db" }}>
+          A BDC (business development company) is a regulated US fund that lends to mid-sized private companies
+          and lists every loan it holds in its quarterly SEC filings; this site reads those filings.{" "}
+          <Link href="/about#bdc-basics" className="underline hover:text-white" style={{ color: "#a5b4fc" }}>BDC basics</Link>
+        </p>
         <p className="text-sm mt-1" style={{ color: "#8b8ba8" }}>
           Loan-by-loan data from {siteMeta.n_filings} SEC filings across{" "}
           {siteMeta.n_bdcs} BDCs · latest quarter ends {siteMeta.latest_period} · data updated{" "}
           {siteMeta.generated_at}
         </p>
-        <p className="text-xs mt-2 text-gray-500">
+        <p className="text-xs mt-2 text-ink-4">
           {/* Only when the SEC bulk data actually lags the main data. */}
           {longTailReportingDate && longTailReportingDate < siteMeta.latest_period && (
             <>Data for the smaller BDCs we add from the SEC&apos;s bulk data sets runs only through {longTailReportingDate}.{" "}</>
@@ -151,7 +149,7 @@ export default function HomePage() {
           <div key={s.label} style={card} className="p-4">
             <div className="text-xs" style={{ color: "#8b8ba8" }}>{s.label}</div>
             <div className="text-2xl font-bold text-white mt-1">{s.value}</div>
-            <div className="text-xs mt-1" style={{ color: "#6b7280" }}>{s.note}</div>
+            <div className="text-xs mt-1" style={{ color: "var(--ink-4)" }}>{s.note}</div>
           </div>
         ))}
       </div>
@@ -180,12 +178,12 @@ export default function HomePage() {
                 </tr>
               ))}
               {stats.newNAs.length === 0 && (
-                <tr><td className="py-2 text-gray-500 text-xs">None detected in the latest quarter.</td></tr>
+                <tr><td className="py-2 text-ink-4 text-xs">None detected in the latest quarter.</td></tr>
               )}
             </tbody>
           </table>
           {stats.cured.length > 0 && (
-            <p className="text-xs mt-2" style={{ color: "#6b7280" }}>
+            <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
               <span className="text-emerald-400">{stats.cured.length} back to accruing</span>
               {": "}
               {stats.cured.slice(0, 3).map((c) => c.company.split("(")[0].trim()).join("; ")}
@@ -200,9 +198,9 @@ export default function HomePage() {
         </Section>
 
         <Section
-          title="Early-warning leaders"
+          title="Highest early-warning scores"
           sub="Highest chance of non-accrual within a year · each past quarter scored only on outcomes known by then"
-          href="/watchlist#signal-backtest"
+          href="/watchlist#watchlist-table"
           linkLabel="Full watchlist"
         >
           <table className="w-full text-sm">
@@ -218,12 +216,12 @@ export default function HomePage() {
                     </span>
                   </td>
                   <td className="py-1.5 pr-2 text-right text-gray-400">{fmtM(r.fv_m)}</td>
-                  <td className="py-1.5 text-right text-gray-500 text-xs">{r.mark != null ? `${Math.round(r.mark * 100)}¢` : "—"}</td>
+                  <td className="py-1.5 text-right text-ink-4 text-xs">{r.mark != null ? `${Math.round(r.mark * 100)}¢` : "—"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="text-xs mt-2" style={{ color: "#6b7280" }}>
+          <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
             Borrowers not yet on non-accrual, ranked by the model&apos;s chance of non-accrual within a year.
           </p>
         </Section>
@@ -265,15 +263,15 @@ export default function HomePage() {
                     <Link href={`/sponsors/${s.sponsor_slug}`} className="hover:text-indigo-300">{s.sponsor}</Link>
                   </td>
                   <td className="py-1.5 pr-2 text-right text-red-400 font-medium">{s.pct_exits_distress.toFixed(0)}%</td>
-                  <td className="py-1.5 text-right text-gray-500 text-xs">{s.n_distress}/{s.n_exits} exits</td>
+                  <td className="py-1.5 text-right text-ink-4 text-xs">{s.n_distress}/{s.n_exits} exits</td>
                 </tr>
               ))}
               {sponsorFlags.length === 0 && (
-                <tr><td className="py-2 text-gray-500 text-xs">No sponsor has 8 or more completed exits yet.</td></tr>
+                <tr><td className="py-2 text-ink-4 text-xs">No sponsor has 8 or more completed exits yet.</td></tr>
               )}
             </tbody>
           </table>
-          <p className="text-xs mt-2" style={{ color: "#6b7280" }}>
+          <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
             Exits are inferred from loans leaving the BDCs&apos; holdings. This flags likely trouble; it is not a
             verified recovery or realized loss.
           </p>
@@ -298,6 +296,6 @@ export default function HomePage() {
           ))}
         </div>
       </div>
-    </main>
+    </div>
   );
 }

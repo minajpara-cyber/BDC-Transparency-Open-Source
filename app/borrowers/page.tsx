@@ -3,6 +3,10 @@ import { ArrowLeft } from "lucide-react";
 import { borrowers } from "@/data/borrowers_index";
 import { borrowerEnrichment } from "@/data/borrower_enrichment";
 import { borrowerMarksLatest } from "@/data/borrower_marks_latest";
+import { borrowerDisplayName, hasBorrowerPage } from "@/lib/borrowerPages";
+import { routeMetadata } from "@/lib/routes";
+
+export const metadata = routeMetadata("/borrowers");
 
 const fmtUSD = (v: number) => {
   if (v >= 1e9) return `$${(v / 1e9).toFixed(2)}B`;
@@ -41,7 +45,7 @@ export default function BorrowersIndexPage() {
           <span className="text-xs px-2 py-1 rounded border" style={{
             color: "#a5b4fc", background: "rgba(99,102,241,0.08)", borderColor: "rgba(99,102,241,0.2)",
           }}>
-            From own SOI parsing
+            Parsed from the filings
           </span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-white mb-1">Tracked borrowers</h1>
@@ -51,7 +55,7 @@ export default function BorrowersIndexPage() {
         </p>
         <p className="text-xs mt-1" style={{ color: "#8b8ba8" }}>
           A borrower carries its operating company&apos;s name when one is known: a filing&apos;s own &quot;dba&quot;,
-          the bdctransparency.io alias list, or a lender&apos;s list of its own borrowers (Apollo&apos;s quarterly ADS
+          the alias list of bdctransparency.io (an external site, separate from this one), or a lender&apos;s list of its own borrowers (Apollo&apos;s quarterly ADS
           holdings report, which names the company behind each legal borrower — &quot;Deerfield Dakota Holding&quot;
           is Kroll). Otherwise it shows its legal name.
         </p>
@@ -73,8 +77,8 @@ export default function BorrowersIndexPage() {
         </div>
         <div className="rounded-xl p-4 border" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
           <div className="text-xs mb-1" style={{ color: "#8b8ba8" }}>Tail not shown</div>
-          <div className="text-2xl font-bold" style={{ color: "#6b6b88" }}>~11,200</div>
-          <div className="text-xs mt-1" style={{ color: "#6b6b88" }}>single-holder long tail</div>
+          <div className="text-2xl font-bold" style={{ color: "var(--ink-4)" }}>~11,200</div>
+          <div className="text-xs mt-1" style={{ color: "var(--ink-4)" }}>single-holder long tail</div>
         </div>
       </div>
 
@@ -108,7 +112,7 @@ export default function BorrowersIndexPage() {
               {rows.map((b, i) => (
                 <tr
                   key={b.slug}
-                  id={b.slug}
+                  id={b.slug /* old /borrowers#<slug> search links still land on the row */}
                   className="border-t scroll-mt-24"
                   style={{
                     borderColor: "#1a1a28",
@@ -116,12 +120,17 @@ export default function BorrowersIndexPage() {
                   }}
                 >
                   <td className="px-4 py-3">
-                    <Link
-                      href={`/borrowers/${b.slug}`}
-                      className="text-sm font-medium text-white hover:text-indigo-400"
-                    >
-                      {b.name}
-                    </Link>
+                    {hasBorrowerPage(b.slug) ? (
+                      <Link
+                        href={`/borrowers/${b.slug}`}
+                        prefetch={false /* 1,500+ rows: load a borrower page on click, not on scroll */}
+                        className="text-sm font-medium text-white hover:text-indigo-400"
+                      >
+                        {borrowerDisplayName(b)}
+                      </Link>
+                    ) : (
+                      <span className="text-sm font-medium text-white">{borrowerDisplayName(b)}</span>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-xs">
                     {(() => {
@@ -129,20 +138,20 @@ export default function BorrowersIndexPage() {
                       if (enr) return (
                         <span>
                           <span style={{ color: "#a5b4fc" }}>{enr.sector}</span>
-                          <span style={{ color: "#6b6b88" }}> · {enr.sub_sector}</span>
+                          <span style={{ color: "var(--ink-4)" }}> · {enr.sub_sector}</span>
                         </span>
                       );
                       return <span style={{ color: b.category ? "#a5b4fc" : "#9ca3af" }}>{b.category || b.industry || "—"}</span>;
                     })()}
                   </td>
-                  <td className="px-4 py-3 text-xs" style={{ color: b.sponsors ? "#d8b4fe" : "#6b6b88" }}>
+                  <td className="px-4 py-3 text-xs" style={{ color: b.sponsors ? "#d8b4fe" : "var(--ink-4)" }}>
                     {b.sponsors ? b.sponsors.split(";")[0].trim() + (b.sponsors.includes(";") ? " +" : "") : "—"}
                   </td>
                   <td className="px-4 py-3 text-sm">
                     <span
                       className="font-mono"
                       style={{
-                        color: b.n_holders >= 3 ? "#ef4444" : b.n_holders === 2 ? "#a5b4fc" : "#6b6b88",
+                        color: b.n_holders >= 3 ? "#ef4444" : b.n_holders === 2 ? "#a5b4fc" : "var(--ink-4)",
                       }}
                     >
                       {b.n_holders}
@@ -159,7 +168,7 @@ export default function BorrowersIndexPage() {
         </div>
       </div>
 
-      <p className="text-xs mt-6" style={{ color: "#6b6b88" }}>
+      <p className="text-xs mt-6" style={{ color: "var(--ink-4)" }}>
         Showing all {crossHeld.length}{" "}cross-held borrowers plus the top 400 single-holder borrowers
         by latest fair value (~{fmtUSD(rows.filter((r) => r.n_holders === 1).reduce((s, r) => s + r.total_fv, 0))}{" "}of single-holder FV captured).
         The remaining single-holder tail (~11,200 borrowers) is in our database but not currently indexed

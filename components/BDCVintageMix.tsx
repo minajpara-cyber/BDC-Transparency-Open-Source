@@ -32,7 +32,7 @@ const METRIC: Record<MetricId, { label: string; short: string; get: (r: VintageM
 };
 
 function sevColor(v: number | null, t: { g: number; y: number; o: number }): string {
-  if (v == null) return "#6b6b88";
+  if (v == null) return "var(--ink-4)";
   if (v < t.g) return "#22c55e";
   if (v < t.y) return "#eab308";
   if (v < t.o) return "#f97316";
@@ -77,7 +77,7 @@ export default function BDCVintageMix({ ticker, asOf, rows }: { ticker: string; 
       </p>
 
       <div className="flex items-center gap-1.5 mb-4 text-xs">
-        <span className="uppercase tracking-wider mr-1" style={{ color: "#6b6b88" }}>Color by</span>
+        <span className="uppercase tracking-wider mr-1" style={{ color: "var(--ink-4)" }}>Color by</span>
         {(Object.keys(METRIC) as MetricId[]).map((id) => (
           <button key={id} onClick={() => setMetric(id)} className="px-2.5 py-1 rounded border transition-all"
                   style={{ background: metric === id ? "rgba(99,102,241,0.15)" : "#111118", borderColor: metric === id ? "#6366f1" : "#2d2d45", color: metric === id ? "#a5b4fc" : "#9ca3af", whiteSpace: "nowrap" }}
@@ -91,7 +91,7 @@ export default function BDCVintageMix({ ticker, asOf, rows }: { ticker: string; 
         <div className="rounded-xl border p-4" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
           <div className="text-xs mb-1" style={{ color: "#8b8ba8" }}>Current book</div>
           <div className="text-xl font-bold text-white tabular-nums">{fmtB(totalCost)}</div>
-          {undated && undated.pct_of_book > 0 && <div className="text-[11px] mt-0.5" style={{ color: "#6b6b88" }}>{undated.pct_of_book.toFixed(0)}% undated</div>}
+          {undated && undated.pct_of_book > 0 && <div className="text-[11px] mt-0.5" style={{ color: "var(--ink-4)" }}>{undated.pct_of_book.toFixed(0)}% undated</div>}
         </div>
         <div className="rounded-xl border p-4" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
           <div className="text-xs mb-1" style={{ color: "#8b8ba8" }}>Book-weighted {m.label.charAt(0).toLowerCase() + m.label.slice(1)}</div>
@@ -100,7 +100,7 @@ export default function BDCVintageMix({ ticker, asOf, rows }: { ticker: string; 
         <div className="rounded-xl border p-4" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
           <div className="text-xs mb-1" style={{ color: "#8b8ba8" }}>In elevated vintages</div>
           <div className="text-xl font-bold tabular-nums" style={{ color: elevatedShare >= 20 ? "#f59e0b" : "#fafafa" }}>{elevatedShare.toFixed(0)}%</div>
-          <div className="text-[11px] mt-0.5" style={{ color: "#6b6b88" }}>{m.short} ≥ {m.thresh.o}%</div>
+          <div className="text-[11px] mt-0.5" style={{ color: "var(--ink-4)" }}>{m.short} ≥ {m.thresh.o}%</div>
         </div>
         <div className="rounded-xl border p-4" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
           <div className="text-xs mb-1" style={{ color: "#8b8ba8" }}>Newest vintage</div>
@@ -126,7 +126,7 @@ export default function BDCVintageMix({ ticker, asOf, rows }: { ticker: string; 
             const label = r.label ?? r.vintage_year ?? "Undated";
             return (
               <div key={String(label)}
-                   style={{ width: `${r.pct_of_book}%`, background: `${color}33`, borderRight: "1px solid #111118", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minWidth: 0 }}
+                   style={{ width: `${r.pct_of_book}%`, background: `color-mix(in srgb, ${color} 20%, transparent)`, borderRight: "1px solid #111118", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minWidth: 0 }}
                    title={`${label} · ${r.pct_of_book.toFixed(1)}% of book (${fmtB(r.current_cost_b)}) · ${r.estimated_pct.toFixed(0)}% dated by estimate · ${m.short} ${v == null ? "not published" : `${v.toFixed(2)}%`}${r.is_partial ? " · thin coverage" : ""}`}>
                 {wide && (
                   <>
@@ -169,7 +169,7 @@ export default function BDCVintageMix({ ticker, asOf, rows }: { ticker: string; 
                 const indV = m.ind(r);
                 const sel = m.get(r);
                 const delta = indV != null && sel != null ? sel - indV : null;
-                const deltaColor = delta == null ? "#6b6b88" : delta > 0.25 ? "#ef4444" : delta < -0.25 ? "#22c55e" : "#9ca3af";
+                const deltaColor = delta == null ? "var(--ink-4)" : delta > 0.25 ? "#ef4444" : delta < -0.25 ? "#22c55e" : "#9ca3af";
                 const arrow = delta == null ? "" : delta > 0.25 ? "↑" : delta < -0.25 ? "↓" : "≈";
                 const label = r.label ?? r.vintage_year ?? "Undated";
                 return (
@@ -202,7 +202,7 @@ export default function BDCVintageMix({ ticker, asOf, rows }: { ticker: string; 
             </tbody>
           </table>
         </div>
-        <div className="px-4 py-3 text-xs border-t" style={{ borderColor: "#1e1e2e", color: "#6b6b88" }}>
+        <div className="px-4 py-3 text-xs border-t" style={{ borderColor: "#1e1e2e", color: "var(--ink-4)" }}>
           &quot;% of book&quot; = this vintage&apos;s amortized cost ÷ {ticker}&apos;s current cost (positions we could not date, equity and
           fund interests among them, are shown separately as Undated). Rates are read at the oldest age every loan in the cohort
           has reached; &quot;—&quot; = no published rate (undated or before 2018, a cohort under 30 loans or begun before our first{" "}

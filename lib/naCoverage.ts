@@ -76,6 +76,28 @@ export function matchedNaChange(
   };
 }
 
+/**
+ * The headline industry non-accrual figure: the latest quarter with an industry row,
+ * and its like-for-like change vs the calendar-previous quarter. Home and /market
+ * both read it from here, so the two pages cannot show different rates or changes.
+ */
+export function industryNaHeadline<T extends RateRow>(rows: readonly T[]): {
+  latest: T | undefined;
+  change: MatchedNaChange | null;
+} {
+  const latest = rows
+    .filter((row) => row.ticker === "industry")
+    .reduce<T | undefined>((best, row) => (!best || row.period_end > best.period_end ? row : best), undefined);
+  return { latest, change: matchedNaChange(rows, latest?.period_end, priorQuarterEnd(latest?.period_end)) };
+}
+
+/** "+12bp vs prior qtr", "(same 16 BDCs)" when coverage changed, or why the change is unknown. */
+export function naChangeText(change: MatchedNaChange | null): string {
+  if (change == null) return "Change vs prior quarter unavailable (too few BDCs covered in both)";
+  const bp = Math.round(change.deltaPp * 100);
+  return `${bp >= 0 ? "+" : ""}${bp}bp vs prior qtr${change.sameMembership ? "" : ` (same ${change.nBdcs} BDCs)`}`;
+}
+
 type PoolRow = RateRow & {
   n_positions?: number;
   na_publication_status?: string;

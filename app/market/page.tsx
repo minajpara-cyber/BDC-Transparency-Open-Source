@@ -14,7 +14,7 @@ import {
   Pie,
   Legend,
 } from "recharts";
-import AlertBadge from "@/components/AlertBadge";
+import Link from "next/link";
 import DeliveryModelSection from "@/components/DeliveryModelSection";
 import {
   bdcAumHistory,
@@ -29,19 +29,20 @@ import {
   filterBroad,
 } from "@/lib/marketHistoryActual";
 import { computeDerivedMarketStats } from "@/lib/marketStatsDerived";
+import { industryNaHeadline, naChangeText } from "@/lib/naCoverage";
+import { creditQuality } from "@/data/credit_quality";
+import { fmtDay } from "@/lib/pnavFormat";
 import {
   bdcSoftwareExposureActual,
   industrySectorAllocationActual,
   sectorAsOf,
 } from "@/lib/sectorActual";
 
-const CHART_COLORS = {
-  primary: "#6366f1",
-  secondary: "#22c55e",
-  warning: "#eab308",
-  danger: "#ef4444",
-  muted: "#475569",
-};
+// The hand-entered parts of this page (data/market.ts, the AI-risk notes and
+// the market context cards) were typed in on 2026-03-28, the site's first
+// build, and not updated since. They are labelled as such wherever shown.
+const HAND_ENTERED = "Hand-entered, not from filings";
+const HAND_ENTERED_ON = "Mar 2026";
 
 const tooltipStyle = {
   background: "#111118",
@@ -52,7 +53,7 @@ const tooltipStyle = {
 };
 
 export default function MarketPage() {
-  // Real sector / software exposure from our parsed SOI (industry-enrichment
+  // Real sector / software exposure from the parsed schedules of investments (industry-enrichment
   // pipeline), replacing the former hand-entered constants. Same shapes as the
   // old static arrays, so the charts below are unchanged.
   const bdcSectorExposure = industrySectorAllocationActual();
@@ -66,35 +67,42 @@ export default function MarketPage() {
     { name: "Low", count: portfolioCompanies.filter(c => c.aiRisk === "Low").length, color: "#22c55e" },
   ];
 
-  // Industry-aggregate quarterly series derived from our SOI parsing.
+  // Industry-aggregate quarterly series derived from the parsed schedules of investments.
   const naSeries  = filterBroad(industryNonAccrualHistory(), 6);
   const pikSeries = filterBroad(industryPikHistory(), 6);
   const pikObservedQuarters = pikSeries.filter((point) => point.value != null).length;
   const fvSeries  = filterBroad(industryFVHistory(), 6);
   const derived = computeDerivedMarketStats();
-  const asOfLabel = derived.latest_period
-    ? new Date(derived.latest_period).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-    : "—";
+  const asOfLabel = derived.latest_period ? fmtDay(derived.latest_period) : "—";
+  // Non-accrual: the latest quarter and its like-for-like change, from the
+  // same helper as the home page, so the two pages show the same figure.
+  const naHead = industryNaHeadline(creditQuality);
+  const naRate = naHead.latest?.pct_non_accrual ?? null;
+  const naAsOfLabel = naHead.latest ? fmtDay(naHead.latest.period_end) : "—";
+  // Hand-entered series (data/market.ts) are dated by their own last point.
+  const aumLast = bdcAumHistory[bdcAumHistory.length - 1];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-7">
         <h1 className="text-2xl font-bold text-white mb-2">Market Trends & Analytics</h1>
         <p className="text-sm" style={{ color: "#8b8ba8" }}>
-          BDC market data, software exposure trends, credit quality metrics, and AI disruption risk analysis.
-          Non-accrual / PIK / parsed-FV series derived from our own SOI parsing of {derived.n_bdcs_latest} traded BDCs · latest quarter {asOfLabel}.
+          Industry trends for BDCs. The non-accrual, PIK, fair value and sector charts come from the filings we
+          parse. Non-accrual tile: {naAsOfLabel}, the latest quarter, as on the home page. Fair value and PIK
+          tiles: {asOfLabel}, the recent quarter with the most BDCs filed. Parts marked &ldquo;{HAND_ENTERED}&rdquo;
+          (industry AUM, non-traded fundraising, the software exposure trend, the AI-risk notes and the market
+          context at the bottom) were typed in by hand in March 2026 and have not been updated since.
         </p>
       </div>
 
       {/* Key Market Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
         {[
-          { label: "Total BDC AUM", value: "$450B", sub: "4x growth since 2020 (curated)", color: "#6366f1" },
+          { label: "Total BDC AUM", value: `$${aumLast.value}B`, sub: `${aumLast.date} · ${HAND_ENTERED}` },
           {
             label: "Parsed Portfolio FV",
             value: `$${derived.totalPortfolioFairValue_b.toFixed(0)}B`,
             sub: `${derived.n_bdcs_latest} BDCs · ${asOfLabel}`,
-            color: "#f97316",
           },
           {
             label: "Avg PIK at Cost",
@@ -103,28 +111,24 @@ export default function MarketPage() {
               : derived.pikPublicationStatus === "bounded" && derived.averagePikRateUpper != null
                 ? `${derived.averagePikRate.toFixed(2)}–${derived.averagePikRateUpper.toFixed(2)}%`
                 : `${derived.averagePikRate.toFixed(2)}%`,
-            sub: derived.delta_pik != null
+            sub: `${derived.delta_pik != null
               ? `${derived.delta_pik >= 0 ? "+" : ""}${derived.delta_pik.toFixed(2)}pp QoQ`
               : derived.pikPublicationStatus === "bounded"
                 ? `${derived.pikObservationCoveragePct?.toFixed(1) ?? "?"}% observed · bounded`
                 : derived.pikPublicationStatus === "unavailable"
                   ? "PIK coverage unavailable"
-                  : "cost-weighted",
-            color: "#eab308",
+                  : "cost-weighted"} · ${asOfLabel}`,
           },
           {
             label: "Non-Accrual Rate",
-            value: derived.averageNonAccrualRate == null ? "Unknown" : `${derived.averageNonAccrualRate.toFixed(2)}%`,
-            sub: derived.delta_na != null
-              ? `${derived.delta_na >= 0 ? "+" : ""}${derived.delta_na.toFixed(2)}pp QoQ`
-              : "cost-weighted",
-            color: "#22c55e",
+            value: naRate == null ? "Unknown" : `${naRate.toFixed(2)}%`,
+            sub: `${naChangeText(naHead.change)} · at cost, ${naHead.latest?.na_covered_bdcs ?? 0} BDCs · ${naAsOfLabel}`,
           },
         ].map((m) => (
           <div key={m.label} className="rounded-xl border p-4" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
             <div className="text-xs mb-1" style={{ color: "#8b8ba8" }}>{m.label}</div>
-            <div className="text-2xl font-bold" style={{ color: m.color }}>{m.value}</div>
-            <div className="text-xs mt-1" style={{ color: "#6b6b88" }}>{m.sub}</div>
+            <div className="text-2xl font-bold text-white">{m.value}</div>
+            <div className="text-xs mt-1" style={{ color: "var(--ink-4)" }}>{m.sub}</div>
           </div>
         ))}
       </div>
@@ -134,7 +138,9 @@ export default function MarketPage() {
         {/* BDC AUM Growth */}
         <div className="rounded-xl border p-5" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
           <h2 className="font-semibold text-white mb-1">BDC Market AUM Growth</h2>
-          <p className="text-xs mb-4" style={{ color: "#8b8ba8" }}>Total BDC AUM ($B) — 4x growth since 2020</p>
+          <p className="text-xs mb-4" style={{ color: "#8b8ba8" }}>
+            Total BDC AUM ($B), about 4x since 2020 · year-ends to 2024, then 2025-Q3 · {HAND_ENTERED}
+          </p>
           <ResponsiveContainer width="100%" height={200}>
             <AreaChart data={bdcAumHistory}>
               <defs>
@@ -155,7 +161,10 @@ export default function MarketPage() {
         {/* Software Exposure Trend */}
         <div className="rounded-xl border p-5" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
           <h2 className="font-semibold text-white mb-1">Software Exposure Trend</h2>
-          <p className="text-xs mb-4" style={{ color: "#8b8ba8" }}>BDC-weighted average software portfolio % over time</p>
+          <p className="text-xs mb-4" style={{ color: "#8b8ba8" }}>
+            BDC-weighted average software share of portfolios (%), 2022-Q4 to 2025-Q3 at uneven intervals ·{" "}
+            {HAND_ENTERED}. The parsed figures are under Software Exposure by BDC below.
+          </p>
           <ResponsiveContainer width="100%" height={200}>
             <AreaChart data={softwareExposureHistory}>
               <defs>
@@ -166,7 +175,7 @@ export default function MarketPage() {
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#1e1e2e" />
               <XAxis dataKey="date" tick={{ fill: "#8b8ba8", fontSize: 11 }} />
-              <YAxis tick={{ fill: "#8b8ba8", fontSize: 11 }} tickFormatter={(v) => `${v}%`} domain={[18, 32]} />
+              <YAxis tick={{ fill: "#8b8ba8", fontSize: 11 }} tickFormatter={(v) => `${v}%`} domain={[0, "auto"]} />
               <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${v}%`, "Software Exposure"]} />
               <Area type="monotone" dataKey="value" stroke="#f97316" fill="url(#swGrad)" strokeWidth={2} />
             </AreaChart>
@@ -180,7 +189,7 @@ export default function MarketPage() {
         <div className="rounded-xl border p-5" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
           <h2 className="font-semibold text-white mb-1">Non-Accrual Rate History</h2>
           <p className="text-xs mb-4" style={{ color: "#8b8ba8" }}>
-            Industry-weighted % of cost on non-accrual · {naSeries.length}{" "}quarters · derived from our SOI parsing
+            Industry-weighted % of cost on non-accrual · {naSeries.length}{" "}quarters · from the filings we parse
           </p>
           <ResponsiveContainer width="100%" height={200}>
             <AreaChart data={naSeries}>
@@ -240,7 +249,7 @@ export default function MarketPage() {
         <div className="rounded-xl border p-5" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
           <h2 className="font-semibold text-white mb-1">Parsed Portfolio FV — All Covered BDCs</h2>
           <p className="text-xs mb-4" style={{ color: "#8b8ba8" }}>
-            Sum of fair value (in $B) across the {derived.n_bdcs_latest} traded BDCs we parse · {fvSeries.length}{" "}quarters
+            Sum of fair value (in $B) across the {derived.n_bdcs_latest}{" "}BDCs we parse · {fvSeries.length}{" "}quarters
           </p>
           <ResponsiveContainer width="100%" height={200}>
             <AreaChart data={fvSeries}>
@@ -271,13 +280,16 @@ export default function MarketPage() {
         {/* Non-Traded BDC Sales */}
         <div className="rounded-xl border p-5" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
           <h2 className="font-semibold text-white mb-1">Non-Traded BDC Sales Decline</h2>
-          <p className="text-xs mb-4" style={{ color: "#8b8ba8" }}>Monthly non-traded BDC fundraising ($B) — down 49% from March 2025 peak</p>
+          <p className="text-xs mb-4" style={{ color: "#8b8ba8" }}>
+            Non-traded BDC sales in a single month ($B): one month per quarter to 2025-Q4, then January 2026, so
+            the bars are not evenly spaced in time. Down 49% from the March 2025 peak · {HAND_ENTERED}
+          </p>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={bdcSalesHistory}>
               <CartesianGrid strokeDasharray="3 3" stroke="#1e1e2e" />
               <XAxis dataKey="date" tick={{ fill: "#8b8ba8", fontSize: 11 }} />
               <YAxis tick={{ fill: "#8b8ba8", fontSize: 11 }} tickFormatter={(v) => `$${v}B`} />
-              <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`$${v}B`, "Monthly Sales"]} />
+              <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`$${v}B`, "Sales in the month"]} />
               <Bar dataKey="value" radius={[4, 4, 0, 0]}>
                 {bdcSalesHistory.map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={entry.value >= 5 ? "#22c55e" : entry.value >= 4 ? "#eab308" : "#ef4444"} />
@@ -291,7 +303,7 @@ export default function MarketPage() {
         <div className="rounded-xl border p-5" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
           <h2 className="font-semibold text-white mb-1">BDC Sector Allocation</h2>
           <p className="text-xs mb-4" style={{ color: "#8b8ba8" }}>
-            Cost-weighted across covered BDCs, from parsed SOI{sectorPeriod ? ` · as of ${sectorPeriod}` : ""}
+            Cost-weighted across covered BDCs, from the parsed filings{sectorPeriod ? ` · as of ${sectorPeriod}` : ""}
           </p>
           <ResponsiveContainer width="100%" height={200}>
             <PieChart>
@@ -323,7 +335,7 @@ export default function MarketPage() {
       <div className="rounded-xl border p-5 mb-6" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
         <h2 className="font-semibold text-white mb-1">Software Exposure by BDC</h2>
         <p className="text-xs mb-4" style={{ color: "#8b8ba8" }}>
-          BDCs ranked by Software &amp; IT share of attributed book, from parsed SOI{sectorPeriod ? ` · as of ${sectorPeriod}` : ""}
+          BDCs ranked by Software &amp; IT share of attributed book, from the parsed filings{sectorPeriod ? ` · as of ${sectorPeriod}` : ""}
         </p>
         <ResponsiveContainer width="100%" height={280}>
           <BarChart data={topBDCSoftwareExposure} layout="vertical" margin={{ left: 180 }}>
@@ -355,12 +367,15 @@ export default function MarketPage() {
         </ResponsiveContainer>
       </div>
 
-      {/* Delivery model × end-market (LLM dual-axis) */}
+      {/* Delivery model × end-market */}
       <DeliveryModelSection />
 
       {/* AI Risk */}
       <div className="rounded-xl border p-5 mb-6" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
-        <h2 className="font-semibold text-white mb-4">AI Disruption Risk Overview</h2>
+        <h2 className="font-semibold text-white mb-1">AI Disruption Risk Overview</h2>
+        <p className="text-xs mb-4" style={{ color: "#8b8ba8" }}>
+          {HAND_ENTERED} · {HAND_ENTERED_ON}. Third-party estimates as reported in the press at the time.
+        </p>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div>
             <p className="text-sm leading-relaxed mb-4" style={{ color: "#9ca3af" }}>
@@ -379,7 +394,7 @@ export default function MarketPage() {
                 <div key={s.label} className="rounded-lg border p-3" style={{ background: "#0f0f16", borderColor: "#2d2d45" }}>
                   <div className="text-xs mb-1" style={{ color: "#8b8ba8" }}>{s.label}</div>
                   <div className="text-xl font-bold" style={{ color: s.color }}>{s.value}</div>
-                  <div className="text-xs" style={{ color: "#6b6b88" }}>{s.sub}</div>
+                  <div className="text-xs" style={{ color: "var(--ink-4)" }}>{s.sub}</div>
                 </div>
               ))}
             </div>
@@ -388,7 +403,7 @@ export default function MarketPage() {
             <div className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: "#8b8ba8" }}>
               AI risk of {portfolioCompanies.length}{" "}hand-picked software names
             </div>
-            <div className="text-[11px] mb-3" style={{ color: "#6b6b88" }}
+            <div className="text-[11px] mb-3" style={{ color: "var(--ink-4)" }}
               title="A judgement typed in by hand in March 2026 for a short list of software borrowers. It is not read from any filing and is not a credit status.">
               Hand-entered judgement, not from filings
             </div>
@@ -429,48 +444,48 @@ export default function MarketPage() {
         </div>
       </div>
 
-      {/* Credit Market Context */}
+      {/* Credit Market Context: hand-entered news, dated and labelled, with no
+          severity badges (those mean filing-based tiers elsewhere on the site).
+          A dealer-quote item (a bank's secondary bid/offer list) was dropped:
+          loan prices on this site are the BDCs' own fair-value marks. */}
       <div className="rounded-xl border p-5" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
-        <h2 className="font-semibold text-white mb-4">Credit Market Context</h2>
+        <h2 className="font-semibold text-white mb-1">Credit Market Context</h2>
+        <p className="text-xs mb-4" style={{ color: "#8b8ba8" }}>
+          {HAND_ENTERED}. News items typed in by hand in March 2026 and not updated since; the figures are as
+          reported at the time.
+        </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[
             {
-              title: "BDC Debt Maturity Wall",
+              title: "BDCs' own unsecured notes due in 2026",
               content: "23 out of 32 rated BDCs have unsecured debt maturing in 2026, totaling $12.7B — a 73% increase over 2025. Refinancing at higher spreads could pressure distributions.",
-              severity: "High" as const,
+              note: <>This is the BDCs&apos; own borrowing. The <Link href="/maturity" className="underline hover:text-white">maturity wall</Link>{" "}page covers the loans they hold.</>,
             },
             {
               title: "Redemption Pressure",
               content: "OTIC: 17% redemptions Q4 2025. BCRED: 4.5% Q3 2025. ASIF: 5.6%. Non-traded BDC monthly sales fell to $3.2B in Jan 2026, down 49% from March 2025 peak.",
-              severity: "High" as const,
             },
             {
               title: "Loan Valuation Stability",
               content: "Despite software sector concerns, average price across BDC software holdings was 97.8¢ as of Q3 2025, with fewer than 10% of loans maturing before 2028. Near-term defaults remain limited.",
-              severity: "Low" as const,
             },
             {
               title: "Apollo's De-Risking Signal",
               content: "Apollo Global Management reduced software exposure in its credit portfolios from ~20% to ~10% during 2025—a notable signal from one of private credit's most sophisticated players.",
-              severity: "Medium" as const,
-            },
-            {
-              title: "Secondary Market Activity",
-              content: "JPMorgan circulated a list of 38 private credit investments for secondary trading in March 2025. Most priced near par, but Medallia (94/97) and Conga showed more distress.",
-              severity: "Medium" as const,
             },
             {
               title: "Golub Dividend Cut",
               content: "Golub Capital BDC (GBDC), with ~26% software exposure, cut its dividend 15% in early 2026, with analysts forecasting another 10–20% reduction. Canary in the coal mine?",
-              severity: "High" as const,
             },
-          ].map((item) => (
+          ].map((item: { title: string; content: string; note?: React.ReactNode }) => (
             <div key={item.title} className="rounded-lg border p-4" style={{ background: "#0f0f16", borderColor: "#2d2d45" }}>
-              <div className="flex items-center gap-2 mb-2">
-                <AlertBadge severity={item.severity} label />
+              <div className="flex flex-wrap items-center gap-2 mb-2 text-[11px]" style={{ color: "#8b8ba8" }}>
+                <span className="px-1.5 py-0.5 rounded border" style={{ borderColor: "#2d2d45" }}>{HAND_ENTERED}</span>
+                <span>{HAND_ENTERED_ON}</span>
               </div>
               <div className="text-sm font-medium text-white mb-2">{item.title}</div>
               <div className="text-xs leading-relaxed" style={{ color: "#9ca3af" }}>{item.content}</div>
+              {item.note && <div className="text-xs leading-relaxed mt-2" style={{ color: "#8b8ba8" }}>{item.note}</div>}
             </div>
           ))}
         </div>

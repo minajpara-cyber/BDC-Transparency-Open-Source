@@ -109,23 +109,23 @@ export default function DividendSupportTable({ rows, defaultWindows }: {
                     title={r.spillover_m != null ? `$${r.spillover_m.toFixed(1)}m at FY ${r.spillover_fy}` : "Not tagged in XBRL"}>
                     {r.spillover_q == null ? "—" : r.spillover_q.toFixed(1)}
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums" style={{ color: r.nav_chg_1y == null ? "#6b6b88" : r.nav_chg_1y < -5 ? "#fca5a5" : r.nav_chg_1y < 0 ? "#fcd34d" : "#86efac" }}>{p1(r.nav_chg_1y, true)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums" style={{ color: r.nav_chg_3y == null ? "#6b6b88" : r.nav_chg_3y < -10 ? "#fca5a5" : r.nav_chg_3y < 0 ? "#fcd34d" : "#86efac" }}>{p1(r.nav_chg_3y, true)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums" style={{ color: r.nav_chg_1y == null ? "var(--ink-4)" : r.nav_chg_1y < -5 ? "#fca5a5" : r.nav_chg_1y < 0 ? "#fcd34d" : "#86efac" }}>{p1(r.nav_chg_1y, true)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums" style={{ color: r.nav_chg_3y == null ? "var(--ink-4)" : r.nav_chg_3y < -10 ? "#fca5a5" : r.nav_chg_3y < 0 ? "#fcd34d" : "#86efac" }}>{p1(r.nav_chg_3y, true)}</td>
                   <td className="px-3 py-2 text-right tabular-nums" style={{ color: "#d1d5db" }}
                     title={r.div_yield_nav != null ? `dividend yield on NAV ${r.div_yield_nav.toFixed(1)}%` : ""}>
                     {p1(r.nav_tr_1y, true)}
                     {r.div_yield_nav != null && (
-                      <span className="text-[10px] ml-1" style={{ color: "#6b6b88" }}>vs {r.div_yield_nav.toFixed(1)}%</span>
+                      <span className="text-[10px] ml-1" style={{ color: "var(--ink-4)" }}>vs {r.div_yield_nav.toFixed(1)}%</span>
                     )}
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums"
-                    style={{ color: (r.shadow_default_observed ?? 0) > SHADOW_DEFAULT_FLAG_PCT ? "#fca5a5" : r.shadow_default_observed == null ? "#6b6b88" : "#9ca3af" }}
+                    style={{ color: (r.shadow_default_observed ?? 0) > SHADOW_DEFAULT_FLAG_PCT ? "#fca5a5" : r.shadow_default_observed == null ? "var(--ink-4)" : "#9ca3af" }}
                     title={r.shadow_default_note || `Twelve months to ${r.period_end}; hard rate ${p1(r.hard_default_observed)}`}>
                     {p1(r.shadow_default_observed)}
                     {r.shadow_default_observed == null && <span className="text-[10px] ml-1">withheld</span>}
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums"
-                    style={{ color: (r.switched_pik_pct_nii ?? 0) > SWITCHED_PIK_FLAG_PCT_NII ? "#fca5a5" : r.switched_pik_pct_nii == null ? "#6b6b88" : "#9ca3af" }}
+                    style={{ color: (r.switched_pik_pct_nii ?? 0) > SWITCHED_PIK_FLAG_PCT_NII ? "#fca5a5" : r.switched_pik_pct_nii == null ? "var(--ink-4)" : "#9ca3af" }}
                     title={r.switched_pct_book != null ? `That debt is ${r.switched_pct_book.toFixed(1)}% of the book at cost` : undefined}>
                     {p1(r.switched_pik_pct_nii)}
                   </td>
@@ -135,7 +135,7 @@ export default function DividendSupportTable({ rows, defaultWindows }: {
           </tbody>
         </table>
       </div>
-      <div className="px-4 py-3 border-t text-xs" style={{ borderColor: "#1e1e2e", color: "#6b6b88" }}>
+      <div className="px-4 py-3 border-t text-xs" style={{ borderColor: "#1e1e2e", color: "var(--ink-4)" }}>
         Warning signs (one point each): reported NII below 95% of the dividend · NII ex-PIK below 80% of it ·
         under-covered with less than a quarter of spillover · NAV per share down more than 5% in a year · shadow
         default rate above {SHADOW_DEFAULT_FLAG_PCT}% · severe PIK on debt that switched from cash to PIK while the BDC

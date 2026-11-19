@@ -46,7 +46,7 @@ export default function CsvDownloadButton({ filename, columns, rows, label = "CS
   return (
     <button
       onClick={handleClick}
-      className="inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded border hover:text-white transition-colors"
+      className="inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded border hover:text-white transition-colors print:hidden"
       style={{
         color: "#9ca3af",
         background: "rgba(99,102,241,0.06)",

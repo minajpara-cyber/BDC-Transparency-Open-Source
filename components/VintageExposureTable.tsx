@@ -104,7 +104,7 @@ export function VintageDatingCoverageTable() {
           </tbody>
         </table>
       </div>
-      <p className="text-xs px-4 py-3" style={{ color: "#6b6b88" }}>
+      <p className="text-xs px-4 py-3" style={{ color: "var(--ink-4)" }}>
         Bar: <span style={{ color: "#6366f1" }}>own</span> · <span style={{ color: "#38bdf8" }}>peer</span> · <span style={{ color: "#22c55e" }}>first seen</span> · <span style={{ color: "#eab308" }}>estimated</span> · <span style={{ color: "#9ca3af" }}>undated</span>.
         Hi-conf = HIGH or MED confidence dates. Rows printed without an instrument label (e.g. CGBD&apos;s schedule) are classed by the
         instrument named beside the borrower or by the section they are printed under.
@@ -217,7 +217,7 @@ export default function VintageExposureTable() {
           <CsvDownloadButton filename="vintage-exposure" columns={csvColumns} rows={csvRows} />
         </div>
         <div className="flex items-center gap-1.5 mt-3 text-xs">
-          <span className="uppercase tracking-wider mr-1" style={{ color: "#6b6b88" }}>View</span>
+          <span className="uppercase tracking-wider mr-1" style={{ color: "var(--ink-4)" }}>View</span>
           {([
             { id: "absolute" as View, label: "Share of cost", hint: "Each cell is the % of that BDC's cost in that vintage year" },
             { id: "relative" as View, label: "vs industry", hint: "Percentage-point difference against the pooled industry composition" },
@@ -265,7 +265,7 @@ export default function VintageExposureTable() {
                     <td key={c} className="px-2.5 py-1.5 text-right tabular-nums"
                         style={{
                           background: c === UNDATED ? "transparent" : view === "absolute" ? absColor(pct, maxPct) : relColor(delta),
-                          color: pct === 0 ? "#3f3f56" : c === UNDATED ? "#9ca3af" : "#e5e7eb",
+                          color: pct === 0 ? "var(--ink-4)" : c === UNDATED ? "#9ca3af" : "#e5e7eb",
                           fontStyle: mostlyEst ? "italic" : undefined,
                         }}
                         title={`${t} · ${label(c)} · ${pct.toFixed(2)}% of cost · industry ${(industry.get(c) ?? 0).toFixed(2)}%${c === UNDATED ? "" : ` · ${estShare.toFixed(0)}% of this cell dated by estimate`}`}>
@@ -288,7 +288,7 @@ export default function VintageExposureTable() {
           </tbody>
         </table>
       </div>
-      <p className="text-xs px-4 py-3" style={{ color: "#6b6b88" }}>
+      <p className="text-xs px-4 py-3" style={{ color: "var(--ink-4)" }}>
         Vintage dates come from the waterfall in the methodology note (own disclosed date; then the same deal&apos;s date at a
         fund of the same adviser; then the quarter the BDC, or an earlier holder of the tranche, first showed it; then another
         BDC&apos;s date for the same tranche; then a labelled estimate), so a BDC that discloses acquisition dates is dated more
