@@ -63,12 +63,12 @@ export default function IncomeMixChart({ rows, defaultTicker }: Props) {
         <div className="flex items-center gap-2">
           <select value={tk} onChange={(e) => setTk(e.target.value)}
             className="text-xs rounded px-2 py-1 border font-mono"
-            style={{ background: "#0f0f16", borderColor: "#2d2d45", color: "#e5e7eb" }}>
+            style={{ background: "#0f0f16", borderColor: "var(--control-border)", color: "#e5e7eb" }}>
             {tickers.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
           <select value={from} onChange={(e) => setFrom(e.target.value)}
             className="text-xs rounded px-2 py-1 border"
-            style={{ background: "#0f0f16", borderColor: "#2d2d45", color: "#e5e7eb" }}>
+            style={{ background: "#0f0f16", borderColor: "var(--control-border)", color: "#e5e7eb" }}>
             <option value="2013-12-31">All history</option>
             <option value="2019-12-31">Since 2020</option>
             <option value="2022-12-31">Since 2023</option>
@@ -79,9 +79,9 @@ export default function IncomeMixChart({ rows, defaultTicker }: Props) {
         <ResponsiveContainer>
           <ComposedChart data={data} stackOffset="sign" margin={{ top: 10, right: 20, left: 0, bottom: 8 }}>
             <CartesianGrid stroke="#1e1e2e" vertical={false} />
-            <XAxis dataKey="period_end" tick={{ fill: "#6b6b88", fontSize: 11 }}
+            <XAxis dataKey="period_end" tick={{ fill: "var(--ink-4)", fontSize: 11 }}
               tickFormatter={(v: string) => v.slice(0, 7)} minTickGap={20} />
-            <YAxis tick={{ fill: "#6b6b88", fontSize: 11 }} width={60}
+            <YAxis tick={{ fill: "var(--ink-4)", fontSize: 11 }} width={60}
               tickFormatter={(v: number) => `$${v.toFixed(0)}m`} />
             <Tooltip
               contentStyle={{ background: "#0f0f16", border: "1px solid #2d2d45", fontSize: 12 }}

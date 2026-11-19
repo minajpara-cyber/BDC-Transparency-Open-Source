@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -12,10 +13,11 @@ import BDCHoldingsTable from "@/components/BDCHoldingsTable";
 import { bdcs } from "@/data/bdcs";
 import { bdcsHistory } from "@/data/bdcs_history";
 import { hasReportedSize, reportedCostB, reportedFvB, reportedMarkPct } from "@/lib/quarterCoverage";
-import { naPublicationDisplay, softwareExposureFor, CATALOG_NOT_PARSED, type NonAccrualPublicationMetadata } from "@/lib/enrichBDC";
-import { creditPikPublication, exactPikDelta, formatPikPublication, historyPikPublication, pikPublicationLabel } from "@/lib/pikPublication";
+import { enrichedBDCs, naPublicationDisplay, softwareExposureFor, CATALOG_NOT_PARSED, type NonAccrualPublicationMetadata } from "@/lib/enrichBDC";
+import { NA_RISK_BASIS, NA_RISK_TONE, naRiskTier } from "@/lib/naRiskTier";
+import { CATALOG_AS_OF_LABEL, creditPikPublication, exactPikDelta, formatPikPublication, historyPikPublication, pikPublicationLabel } from "@/lib/pikPublication";
 import { ewsByBdc, ewsTopByBdc, ewsHistory } from "@/data/early_warning_scores";
-import { holdingsAsOfByTicker } from "@/data/bdc_holdings";
+import { holdings, holdingsAsOf, holdingsAsOfByTicker } from "@/data/bdc_holdings";
 import EwsTrendChart from "@/components/EwsTrendChart";
 import NaForecastSummary from "@/components/NaForecastSummary";
 import { ewsInfo, ewsLabelText, scoreText, signalLabel, validationWindow } from "@/lib/earlyWarningDisplay";
@@ -38,6 +40,9 @@ import MaturityWallChart from "@/components/MaturityWallChart";
 import BDCVintageMix, { type VintageMixRow } from "@/components/BDCVintageMix";
 import { pnavSnapshots } from "@/data/pnav";
 import { fmtDay } from "@/lib/pnavFormat";
+import { bdcTitle } from "@/lib/routes";
+import { edgarFilingsUrl } from "@/lib/edgar";
+import { siteMeta } from "@/data/site_meta";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -47,6 +52,13 @@ export async function generateStaticParams() {
   return bdcs.map((b) => ({ slug: b.slug }));
 }
 
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const bdc = bdcs.find((b) => b.slug === slug);
+  if (!bdc) notFound();
+  return { title: bdcTitle(bdc) };
+}
+
 export default async function BDCDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const bdc = bdcs.find((b) => b.slug === slug);
@@ -54,13 +66,26 @@ export default async function BDCDetailPage({ params }: PageProps) {
   // Live market figures (scripts/81) win over the curated ones in data/bdcs.ts.
   const pnav = pnavSnapshots.find((s) => s.ticker === bdc.ticker);
 
+  // Risk tier: the same rule and the same input (enrichBDC's latest
+  // non-accrual rate) as the /bdcs list, so the two pages cannot disagree.
+  const enriched = enrichedBDCs().find((b) => b.ticker === bdc.ticker);
+  const riskRate = enriched?.nonAccrualRate ?? null;
+  const risk = naRiskTier(riskRate);
+  const riskIsEstimate = !!enriched?.catalogEstimate && risk !== "Unknown";
+  const riskBasisText = riskRate == null
+    ? "non-accrual rate unknown"
+    : riskIsEstimate
+      ? `non-accrual ${riskRate.toFixed(2)}%, catalog estimate (${CATALOG_AS_OF_LABEL})`
+      : `non-accrual ${riskRate.toFixed(2)}% at cost${enriched?.asOf ? `, ${enriched.asOf}` : ""}`;
+  const riskTitle = `${NA_RISK_BASIS}.${riskIsEstimate ? " This one rests on the catalog non-accrual figure, not on a filing." : ""}`;
+
   // Software share of the latest parsed book at cost (bdc_sector_exposure);
-  // a BDC we do not parse keeps its catalog figure, labelled as such.
+  // a BDC we do not parse keeps its catalog figure, labelled as such. Shown
+  // as a plain fact: the risk tier above is the page's only risk level.
   const software = softwareExposureFor(bdc);
-  const softwareRisk = software.pct >= 50 ? "Critical" : software.pct >= 25 ? "High" : software.pct >= 15 ? "Medium" : "Low";
   const softwareTitle = software.parsed
-    ? `Software risk: ${software.pct.toFixed(1)}% of the ${software.asOf} book at cost is software (parsed from the filing)`
-    : `Software risk: ${software.pct.toFixed(1)}% software exposure (${CATALOG_NOT_PARSED})`;
+    ? `${software.pct.toFixed(1)}% of the ${software.asOf} book at cost is in Software & IT (parsed from the filing)`
+    : `${software.pct.toFixed(1)}% software exposure (${CATALOG_NOT_PARSED})`;
 
   const hasTimeline = bdcsHistory.some((r) => r.ticker === bdc.ticker);
 
@@ -102,6 +127,11 @@ export default async function BDCDetailPage({ params }: PageProps) {
   const hasCredit = !!cqLatest;
   const cqNaMetadata = cqLatest as (typeof cqLatest & NonAccrualPublicationMetadata) | undefined;
   const comparableNaBasis = cqNaMetadata?.na_basis === (cqPrior as NonAccrualPublicationMetadata | undefined)?.na_basis;
+  // The non-accrual card repeats the header badge's tier only when it shows
+  // the badge's own quarter and lands in the same band; otherwise it shows
+  // the rate alone, so the page never reads two different tiers.
+  const cardRisk = cqLatest && enriched?.parsed && cqLatest.period_end === enriched.asOf
+    && risk !== "Unknown" && naRiskTier(cqLatest.pct_non_accrual) === risk ? risk : null;
   const cqLatestPik = cqLatest ? creditPikPublication(cqLatest) : null;
   const cqPriorPik = cqPrior ? creditPikPublication(cqPrior) : null;
   const cqPikDelta = cqLatestPik && cqPriorPik ? exactPikDelta(cqLatestPik, cqPriorPik) : null;
@@ -278,6 +308,17 @@ export default async function BDCDetailPage({ params }: PageProps) {
     const sign = d >= 0 ? "+" : "";
     return `${sign}${d.toFixed(decimals)} pp Q/Q`;
   };
+  // Threshold tones for the stat strip (shown as icon + label, never colour alone).
+  const pikHigh = cqLatestPik?.upper ?? cqLatestPik?.lower ?? null;
+  const pikTone = pikHigh == null ? { tone: undefined, label: undefined }
+    : pikHigh >= 15 ? { tone: "elevated" as const, label: "at or above 15%" }
+    : pikHigh >= 5 ? { tone: "watch" as const, label: "at or above 5%" }
+    : { tone: undefined, label: undefined };
+  const below95 = cqLatest?.pct_below_95 ?? null;
+  const below95Tone = below95 == null ? { tone: undefined, label: undefined }
+    : below95 >= 15 ? { tone: "critical" as const, label: "at or above 15%" }
+    : below95 >= 5 ? { tone: "watch" as const, label: "at or above 5%" }
+    : { tone: undefined, label: undefined };
   const fmtDeltaBps = (curr?: number | null, prev?: number | null) => {
     if (curr === null || curr === undefined || prev === null || prev === undefined) return undefined;
     const d = curr - prev;
@@ -306,11 +347,15 @@ export default async function BDCDetailPage({ params }: PageProps) {
             }}>
               {bdc.type}{" "}BDC
             </span>
-            <span title={softwareTitle} className="inline-flex items-center gap-1.5">
-              <AlertBadge severity={softwareRisk as "Critical" | "High" | "Medium" | "Low"} label />
+            <span title={riskTitle} className="inline-flex items-center gap-1.5" data-risk-tier={risk}>
+              <AlertBadge severity={risk} label estimate={riskIsEstimate} />
               <span className="text-xs" style={{ color: "#8b8ba8" }}>
-                software {software.pct.toFixed(1)}%{software.parsed ? "" : ` · ${CATALOG_NOT_PARSED}`}
+                risk tier · {riskBasisText}
               </span>
+            </span>
+            <span title={softwareTitle} className="text-xs px-2 py-1 rounded border"
+              style={{ color: "#9ca3af", background: "rgba(156,163,175,0.06)", borderColor: "#2d2d45" }}>
+              software {software.pct.toFixed(1)}%{software.parsed ? "" : ` · ${CATALOG_NOT_PARSED}`}
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-white mb-1">{bdc.name}</h1>
@@ -330,7 +375,7 @@ export default async function BDCDetailPage({ params }: PageProps) {
               {pnav.pb.toFixed(2)}x {pnav.navBasis === "rolled" ? "est. NAV today" : "NAV"}
               {" "}({pnav.premPct > 0 ? "+" : ""}{pnav.premPct.toFixed(1)}%)
             </div>
-            <div className="text-[11px] mt-0.5" style={{ color: "#6b6b88" }}>
+            <div className="text-[11px] mt-0.5" style={{ color: "var(--ink-4)" }}>
               {pnav.pbReported.toFixed(2)}x on NAV reported for {fmtDay(pnav.navDate)}
             </div>
             <Link href="/valuation" className="text-[11px] underline hover:text-white" style={{ color: "#8b8ba8" }}>
@@ -373,7 +418,7 @@ export default async function BDCDetailPage({ params }: PageProps) {
       )}
 
       {/* Investment Strategy Details */}
-      <div className="rounded-xl border p-5" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
+      <div className="rounded-xl border p-5 mb-8" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
         <h2 className="font-semibold text-white mb-4">Investment Profile</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
           {[
@@ -393,7 +438,38 @@ export default async function BDCDetailPage({ params }: PageProps) {
       </div>
 
 
-      {/* Credit analysis (parsed SOI data) */}
+      {/* A BDC we only have catalog figures for: say so, and point to its
+          filings, instead of leaving the loan-level sections silently out. */}
+      {!enriched?.parsed && (() => {
+        const edgarUrl = edgarFilingsUrl(bdc.ticker);
+        return (
+          <section aria-labelledby="not-parsed-heading" className="rounded-xl border p-5 mt-6"
+            style={{ background: "#111118", borderColor: "#2d2d45" }} data-catalog-only>
+            <h2 id="not-parsed-heading" className="font-semibold text-white mb-2">Filings not parsed yet</h2>
+            <p className="text-sm leading-relaxed" style={{ color: "#d1d5db" }}>
+              We don&apos;t read {bdc.ticker}&apos;s 10-Q and 10-K filings yet, so this page has none of the loan-level
+              sections the {siteMeta.n_bdcs}{" "}BDCs we parse have: credit quality, largest holdings, maturity profile,
+              vintages, sectors and sponsors. Figures marked &ldquo;catalog&rdquo; on this page are hand-compiled
+              estimates, not read from its filings.
+            </p>
+            <div className="flex flex-wrap gap-x-5 gap-y-2 mt-3 text-sm">
+              {edgarUrl && (
+                <a href={edgarUrl} target="_blank" rel="noopener noreferrer" className="hover:text-white" style={{ color: "#a5b4fc" }}>
+                  {bdc.ticker}&apos;s filings on SEC EDGAR →
+                </a>
+              )}
+              <Link href="/credit" className="hover:text-white" style={{ color: "#a5b4fc" }}>
+                Credit quality across the BDCs we parse →
+              </Link>
+              <Link href="/methodology" className="hover:text-white" style={{ color: "#a5b4fc" }}>
+                How we read the filings →
+              </Link>
+            </div>
+          </section>
+        );
+      })()}
+
+      {/* Credit analysis (parsed schedule-of-investments data) */}
       {hasCredit && (
         <section className="mb-8">
           <div className="flex items-center gap-3 mb-3 flex-wrap">
@@ -422,7 +498,10 @@ export default async function BDCDetailPage({ params }: PageProps) {
               label="Non-accrual % (cost)"
               sub={naPublicationDisplay(cqNaMetadata).label}
               value={cqLatest.pct_non_accrual == null ? "Unknown" : `${cqLatest.pct_non_accrual.toFixed(2)}%`}
-              color={cqLatest.pct_non_accrual == null ? "#8b8ba8" : cqLatest.pct_non_accrual >= 3 ? "#ef4444" : cqLatest.pct_non_accrual >= 1 ? "#eab308" : "#22c55e"}
+              tone={cardRisk ? NA_RISK_TONE[cardRisk] : undefined}
+              toneLabel={cardRisk ? `${cardRisk} risk tier` : undefined}
+              toneTitle={NA_RISK_BASIS}
+              polarity="up-is-bad"
               trend={!comparableNaBasis || cqLatest.pct_non_accrual == null || cqPrior?.pct_non_accrual == null ? undefined : cqLatest.pct_non_accrual > cqPrior.pct_non_accrual ? "up" : cqLatest.pct_non_accrual < cqPrior.pct_non_accrual ? "down" : undefined}
               trendLabel={cqPrior && comparableNaBasis ? fmtDelta(cqLatest.pct_non_accrual, cqPrior.pct_non_accrual) : undefined}
             />
@@ -430,14 +509,20 @@ export default async function BDCDetailPage({ params }: PageProps) {
               label="PIK % (cost)"
               sub={cqLatestPik ? pikPublicationLabel(cqLatestPik) : undefined}
               value={cqLatestPik ? formatPikPublication(cqLatestPik) : "Unknown"}
-              color={(cqLatestPik?.upper ?? cqLatestPik?.lower ?? 0) >= 15 ? "#f97316" : (cqLatestPik?.upper ?? cqLatestPik?.lower ?? 0) >= 5 ? "#eab308" : "#9ca3af"}
+              tone={pikTone.tone}
+              toneLabel={pikTone.label}
+              toneTitle="Flagged when the PIK share of cost (upper bound where a range is published) is 5% or more, and more strongly at 15% or more"
+              polarity="up-is-bad"
               trend={cqPikDelta == null ? undefined : cqPikDelta > 0 ? "up" : cqPikDelta < 0 ? "down" : undefined}
               trendLabel={cqPikDelta == null ? undefined : `${cqPikDelta >= 0 ? "+" : ""}${cqPikDelta.toFixed(2)}pp`}
             />
             <StatCard
               label="% below 95¢ of par"
               value={cqLatest.pct_below_95 == null ? "Unknown" : `${cqLatest.pct_below_95.toFixed(1)}%`}
-              color={(cqLatest.pct_below_95 ?? 0) >= 15 ? "#ef4444" : (cqLatest.pct_below_95 ?? 0) >= 5 ? "#eab308" : "#9ca3af"}
+              tone={below95Tone.tone}
+              toneLabel={below95Tone.label}
+              toneTitle="Flagged when 5% or more of marked debt cost sits below 95¢ of par, and more strongly at 15% or more"
+              polarity="up-is-bad"
               trend={cqPrior?.pct_below_95 != null && cqLatest.pct_below_95 != null
                 ? (cqLatest.pct_below_95 > cqPrior.pct_below_95 ? "up" : cqLatest.pct_below_95 < cqPrior.pct_below_95 ? "down" : undefined)
                 : undefined}
@@ -448,7 +533,7 @@ export default async function BDCDetailPage({ params }: PageProps) {
               <StatCard
                 label="Book spread"
                 value={`${spLatest.avg_spread_book_bps} bps`}
-                color="#22c55e"
+                polarity="neutral"
                 trend={spPrior?.avg_spread_book_bps !== undefined && spPrior.avg_spread_book_bps !== null
                   && (spLatest.avg_spread_book_bps > spPrior.avg_spread_book_bps ? "up" : spLatest.avg_spread_book_bps < spPrior.avg_spread_book_bps ? "down" : undefined) || undefined}
                 trendLabel={spPrior ? fmtDeltaBps(spLatest.avg_spread_book_bps, spPrior.avg_spread_book_bps) : undefined}
@@ -466,7 +551,6 @@ export default async function BDCDetailPage({ params }: PageProps) {
               <StatCard
                 label="% first lien"
                 value={`${acLatest.pct_first_lien.toFixed(1)}%`}
-                color={acLatest.pct_first_lien >= 80 ? "#22c55e" : acLatest.pct_first_lien >= 60 ? "#eab308" : "#f97316"}
                 sub={`${acLatest.pct_equity.toFixed(1)}% equity`}
               />
             )}
@@ -499,7 +583,7 @@ export default async function BDCDetailPage({ params }: PageProps) {
                 <div className="text-sm font-semibold text-white mb-1">Cash → PIK modification rate vs industry</div>
                 <p className="text-xs mb-2" style={{ color: "#8b8ba8" }}>% of eligible-loan cost that flipped from cash-pay to PIK this quarter.</p>
                 {modRateCaveatUntil && (
-                  <p className="text-xs mb-2" style={{ color: "#6b6b88" }} data-pik-caveat>
+                  <p className="text-xs mb-2" style={{ color: "var(--ink-4)" }} data-pik-caveat>
                     No rate through {modRateCaveatUntil}: {bdc.ticker}&apos;s filings from that era could not be read for PIK
                     reliably, so those quarters are left blank rather than shown as 0%.
                   </p>
@@ -721,24 +805,24 @@ export default async function BDCDetailPage({ params }: PageProps) {
                 <div className="text-xl font-bold" style={{ color: tone }}>
                   {mine.implied_na_4q_pct.toFixed(2)}%
                 </div>
-                <div className="text-xs" style={{ color: "#6b7280" }}>
+                <div className="text-xs" style={{ color: "var(--ink-4)" }}>
                   of book scored{ind ? ` · industry ${ind.implied_na_4q_pct.toFixed(2)}%` : ""}
                 </div>
               </div>
               <div>
                 <div className="text-xs mb-1" style={{ color: "#8b8ba8" }}>Implied dollars</div>
                 <div className="text-xl font-bold text-white">${mine.implied_na_4q_m.toFixed(0)}M</div>
-                <div className="text-xs" style={{ color: "#6b7280" }}>over the next year</div>
+                <div className="text-xs" style={{ color: "var(--ink-4)" }}>over the next year</div>
               </div>
               <div>
                 <div className="text-xs mb-1" style={{ color: "#8b8ba8" }}>High-tier borrowers</div>
                 <div className="text-xl font-bold text-white">{mine.n_hi}</div>
-                <div className="text-xs" style={{ color: "#6b7280" }}>{mine.pct_book_hi.toFixed(1)}% of book at a 25%+ chance</div>
+                <div className="text-xs" style={{ color: "var(--ink-4)" }}>{mine.pct_book_hi.toFixed(1)}% of book at a 25%+ chance</div>
               </div>
               <div>
                 <div className="text-xs mb-1" style={{ color: "#8b8ba8" }}>Rank among {peers.length} BDCs</div>
                 <div className="text-xl font-bold text-white">{rank > 0 ? `#${rank}` : "—"}</div>
-                <div className="text-xs" style={{ color: "#6b7280" }}>#1 = most queued risk</div>
+                <div className="text-xs" style={{ color: "var(--ink-4)" }}>#1 = most queued risk</div>
               </div>
               <div>
                 <div className="text-xs mb-1" style={{ color: "#8b8ba8" }}>Signals read</div>
@@ -746,10 +830,10 @@ export default async function BDCDetailPage({ params }: PageProps) {
                   style={{ color: signalsRead == null ? "#8b8ba8" : signalsRead < 100 ? "#fbbf24" : "#fafafa" }}>
                   {signalsRead == null ? "—" : `${signalsRead}%`}
                 </div>
-                <div className="text-xs" style={{ color: "#6b7280" }}>of the model&apos;s inputs, by cost</div>
+                <div className="text-xs" style={{ color: "var(--ink-4)" }}>of the model&apos;s inputs, by cost</div>
               </div>
             </div>
-            <p className="text-xs mb-4" style={{ color: "#6b6b88" }}>
+            <p className="text-xs mb-4" style={{ color: "var(--ink-4)" }}>
               A signal that can&apos;t be read is recorded as missing rather than assumed clear. {ewsLabelText}
             </p>
             {(() => {
@@ -767,7 +851,7 @@ export default async function BDCDetailPage({ params }: PageProps) {
               return (
                 <div className="mb-4">
                   <EwsTrendChart data={trend} ticker={bdc.ticker} />
-                  <p className="text-xs mt-1" style={{ color: "#6b6b88" }}>
+                  <p className="text-xs mt-1" style={{ color: "var(--ink-4)" }}>
                     The same figure at past quarter-ends, from the first quarter whose chances are scaled to the new
                     non-accruals already seen: each past quarter comes from a fit and a scale on outcomes known by then,
                     and {bdc.ticker}&apos;s newest point is its figure above. The industry line pools the BDCs that filed
@@ -805,13 +889,13 @@ export default async function BDCDetailPage({ params }: PageProps) {
                     ))}
                   </tbody>
                 </table>
-                <p className="text-xs mt-2" style={{ color: "#6b6b88" }}>
+                <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
                   Top {queue.length}{" "}borrowers by chance of non-accrual, not yet on non-accrual.{" "}
                   <Link href="/watchlist" className="text-indigo-400 hover:text-indigo-300">Full watchlist →</Link>
                 </p>
               </div>
             ) : (
-              <p className="text-xs" style={{ color: "#6b7280" }}>
+              <p className="text-xs" style={{ color: "var(--ink-4)" }}>
                 No positions currently score high enough to be queued.
               </p>
             )}
@@ -821,7 +905,7 @@ export default async function BDCDetailPage({ params }: PageProps) {
 
       {/* Debt maturity profile */}
       {(() => {
-        const order = ["<=2025", "2026", "2027", "2028", "2029", "2030", "2031", "2032", "2033+"];
+        const order = maturityMeta.buckets;
         const mine = maturityByBdc.filter((r) => r.ticker === bdc.ticker);
         if (mine.length === 0) return null;
         const asOfYear = parseInt(maturityMeta.as_of.slice(0, 4), 10);
@@ -893,8 +977,8 @@ export default async function BDCDetailPage({ params }: PageProps) {
             <StatCard
               label="FV change since start"
               value={tlSizedFirst && tlSizedLast ? `${tlFvChangeB >= 0 ? "+" : ""}$${tlFvChangeB.toFixed(1)}B` : "—"}
-              color={tlFvChangeB >= 0 ? "#22c55e" : "#ef4444"}
               trend={tlFvChangeB >= 0 ? "up" : "down"}
+              polarity="up-is-good"
               trendLabel={tlSizedFirst ? `${((tlFvChangeB / tlSizedFirst.total_fv_b) * 100).toFixed(0)}%` : undefined}
               sub={tlSizedFirst ? `since ${tlSizedFirst.period_end.slice(0, 7)}` : undefined}
             />
@@ -941,7 +1025,7 @@ export default async function BDCDetailPage({ params }: PageProps) {
                     const markPct = reportedMarkPct(r);
                     const pik = historyPikPublication(r);
                     const ratioColor = markPct === null
-                      ? "#6b7280"
+                      ? "var(--ink-4)"
                       : markPct >= 100 ? "#22c55e" : markPct >= 97 ? "#eab308" : "#ef4444";
                     return (
                       <tr
@@ -956,10 +1040,10 @@ export default async function BDCDetailPage({ params }: PageProps) {
                         <td className="px-4 py-2.5 text-xs" style={{ color: "#d1d5db" }}>
                           {r.n_positions.toLocaleString()}
                         </td>
-                        <td className="px-4 py-2.5 text-xs" style={{ color: costB === null ? "#6b7280" : "#d1d5db" }}>
+                        <td className="px-4 py-2.5 text-xs" style={{ color: costB === null ? "var(--ink-4)" : "#d1d5db" }}>
                           {costB === null ? "—" : `$${costB.toFixed(2)}`}
                         </td>
-                        <td className="px-4 py-2.5 text-xs" style={{ color: fvB === null ? "#6b7280" : "#d1d5db" }}>
+                        <td className="px-4 py-2.5 text-xs" style={{ color: fvB === null ? "var(--ink-4)" : "#d1d5db" }}>
                           {fvB === null ? "—" : `$${fvB.toFixed(2)}`}
                         </td>
                         <td className="px-4 py-2.5 text-xs font-semibold" style={{ color: ratioColor }}>
@@ -1066,9 +1150,9 @@ export default async function BDCDetailPage({ params }: PageProps) {
               or left in distress or restructured)
               at standard ages for each vintage, next to the industry at the same age. A cell appears only once <span className="text-white">every
               loan</span> in {bdc.ticker}&apos;s cohort is old enough to have reached that age. Cells tagged{" "}
-              <span className="px-1 py-0 rounded text-[10px]" style={{ background: "rgba(34,197,94,0.12)", color: "#22c55e" }}>HC</span>{" "}
-              compare high-confidence (HIGH+MED) dates only, against the industry&apos;s HC rate; untagged cells use all dated loans because
-              the HC subset was too thin (under 15 loans, or under {MIN_HC_COST_PCT}% of the cohort&apos;s counted cost). Rows marked{" "}
+              <span className="px-1 py-0 rounded text-[10px]" style={{ background: "rgba(34,197,94,0.12)", color: "#22c55e" }}>high-conf.</span>{" "}
+              count only loans with high-confidence dates (HIGH or MED tier), against the industry&apos;s rate on the same loans; untagged cells use all dated loans because
+              the high-confidence subset was too thin (under 15 loans, or under {MIN_HC_COST_PCT}% of the cohort&apos;s counted cost). Rows marked{" "}
               <span className="text-white">mostly estimated</span>{" "}have more than {MOSTLY_ESTIMATED_PCT}% of their entry cost dated by an
               estimate rather than a disclosed date or a first sighting — estimated the same way as the &ldquo;Dated by estimate&rdquo; column above, which
               measures today&apos;s book rather than the cohort at entry. * = non-accrual status partly unknown. Cohorts under 30 loans and
@@ -1085,7 +1169,7 @@ export default async function BDCDetailPage({ params }: PageProps) {
                       {ageYears.map((y) => (
                         <th key={y} className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider" style={{ color: "#8b8ba8" }}>Default at Y{y}</th>
                       ))}
-                      <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider" style={{ color: "#8b8ba8" }} title="HIGH+MED tier loans / total cohort loans">Hi-Conf</th>
+                      <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wider" style={{ color: "#8b8ba8" }} title="HIGH+MED tier loans / total cohort loans">High-conf. loans</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1106,7 +1190,7 @@ export default async function BDCDetailPage({ params }: PageProps) {
                             const c = pick(vy, yr);
                             if (c.value == null) {
                               return (
-                                <td key={yr} className="px-3 py-2 text-xs" style={{ color: "#444" }}
+                                <td key={yr} className="px-3 py-2 text-xs" style={{ color: "var(--ink-4)" }}
                                     title="Not every loan in this cohort has reached this age yet">—</td>
                               );
                             }
@@ -1115,9 +1199,9 @@ export default async function BDCDetailPage({ params }: PageProps) {
                                 <td key={yr} className="px-3 py-2" title={`${c.restricted ? `High-confidence dates only (HIGH+MED; ${c.hcShare?.toFixed(0) ?? "?"}% of the counted cost)` : "All dated loans"} · the industry cohort for this vintage predates most of our filing coverage, so there is no industry figure to compare`}>
                                   <div className="text-sm font-semibold flex items-center gap-1" style={{ color: "#d1d5db" }}>
                                     {c.value.toFixed(2)}%{c.partial ? "*" : ""}
-                                    {c.restricted && <span className="text-[10px] px-1 py-0 rounded" style={{ background: "rgba(34,197,94,0.12)", color: "#22c55e" }}>HC</span>}
+                                    {c.restricted && <span className="text-[10px] px-1 py-0 rounded whitespace-nowrap" style={{ background: "rgba(34,197,94,0.12)", color: "#22c55e" }}>high-conf.</span>}
                                   </div>
-                                  <div className="text-xs" style={{ color: "#6b6b88" }}>no industry baseline</div>
+                                  <div className="text-xs" style={{ color: "var(--ink-4)" }}>no industry baseline</div>
                                 </td>
                               );
                             }
@@ -1125,16 +1209,16 @@ export default async function BDCDetailPage({ params }: PageProps) {
                             const color = diff > 0.25 ? "#ef4444" : diff < -0.25 ? "#22c55e" : "#9ca3af";
                             const arrow = diff > 0.25 ? "↑" : diff < -0.25 ? "↓" : "≈";
                             return (
-                              <td key={yr} className="px-3 py-2" title={c.restricted ? `High-confidence dates only (HIGH+MED; ${c.hcShare?.toFixed(0) ?? "?"}% of the counted cost), vs industry HC` : "All dated loans"}>
+                              <td key={yr} className="px-3 py-2" title={c.restricted ? `High-confidence dates only (HIGH+MED; ${c.hcShare?.toFixed(0) ?? "?"}% of the counted cost), vs the industry on high-confidence dates` : "All dated loans"}>
                                 <div className="text-sm font-semibold flex items-center gap-1" style={{ color: "#d1d5db" }}>
                                   {c.value.toFixed(2)}%{c.partial ? "*" : ""}
-                                  {c.restricted && <span className="text-[10px] px-1 py-0 rounded" style={{ background: "rgba(34,197,94,0.12)", color: "#22c55e" }}>HC</span>}
+                                  {c.restricted && <span className="text-[10px] px-1 py-0 rounded whitespace-nowrap" style={{ background: "rgba(34,197,94,0.12)", color: "#22c55e" }}>high-conf.</span>}
                                 </div>
                                 <div className="text-xs" style={{ color }}>{arrow} {Math.abs(diff).toFixed(2)}pp vs ind. {c.ind.toFixed(2)}%</div>
                               </td>
                             );
                           })}
-                          <td className="px-3 py-2 text-xs" style={{ color: "#6b6b88" }} title="HIGH+MED-tier loans in this BDC's cohort">
+                          <td className="px-3 py-2 text-xs" style={{ color: "var(--ink-4)" }} title="HIGH+MED-tier loans in this BDC's cohort">
                             {cohort ? `${cohort.n_loans_high_conf}/${cohort.n_loans_cohort}` : "—"}
                           </td>
                         </tr>
@@ -1144,7 +1228,7 @@ export default async function BDCDetailPage({ params }: PageProps) {
                 </table>
               </div>
             </div>
-            <div className="text-xs mt-3" style={{ color: "#6b6b88" }}>
+            <div className="text-xs mt-3" style={{ color: "var(--ink-4)" }}>
               See <Link href="/vintage" className="text-indigo-400 hover:underline">/vintage</Link>{" "}for the industry curves, the dating
               method and the stricter &ldquo;disclosed dates only&rdquo; view.
             </div>
@@ -1188,7 +1272,7 @@ export default async function BDCDetailPage({ params }: PageProps) {
             </div>
             <p className="text-xs mb-4" style={{ color: "#8b8ba8" }}>
               {bdc.ticker}&apos;s latest-quarter portfolio mix across canonical sectors
-              (${totalCostB.toFixed(2)}B at cost). Industries are taken from the SOI where
+              (${totalCostB.toFixed(2)}B at cost). Industries are taken from the schedule of investments where
               disclosed, then filled via the enrichment layer (within-BDC carry, cross-BDC
               consensus, curated metadata, name keywords) for issuers that don&apos;t disclose.
               {lowCoverage && (
@@ -1230,7 +1314,7 @@ export default async function BDCDetailPage({ params }: PageProps) {
                           borderColor: "#1a1a28",
                           background: i % 2 === 0 ? "#111118" : "#0f0f16",
                         }}>
-                          <td className="px-4 py-2.5 text-sm font-medium" style={{ color: muted ? "#6b6b88" : "#fff" }}>
+                          <td className="px-4 py-2.5 text-sm font-medium" style={{ color: muted ? "var(--ink-4)" : "#fff" }}>
                             {e.sector}
                           </td>
                           <td className="px-3 py-2.5 text-right text-sm font-mono text-white">
@@ -1263,8 +1347,8 @@ export default async function BDCDetailPage({ params }: PageProps) {
               </div>
             </div>
 
-            <p className="text-xs mt-3" style={{ color: "#6b6b88" }}>
-              Sectors normalized from free-text SOI industry strings. &quot;Other&quot; = an
+            <p className="text-xs mt-3" style={{ color: "var(--ink-4)" }}>
+              Sectors normalized from the free-text industry labels in the filings. &quot;Other&quot; = an
               industry tag that didn&apos;t map to a canonical sector; &quot;Unclassified&quot; =
               no usable industry. See <Link href="/credit" className="text-indigo-400 hover:underline">/credit</Link>{" "}for
               the industry-wide sector credit view.
@@ -1309,7 +1393,7 @@ export default async function BDCDetailPage({ params }: PageProps) {
             <p className="text-xs mb-4" style={{ color: "#8b8ba8" }}>
               How {bdc.ticker}&apos;s sponsor-attributed exposure is distributed across PE firms.
               Shares are within the sponsor-attributed slice (${totalFvB.toFixed(2)}B FV across debt positions only —
-              not the full portfolio). Sponsor mapping comes from bdctransparency.io&apos;s curated company list,
+              not the full portfolio). Sponsor mapping comes from the curated company list of bdctransparency.io (an external site, separate from this one),
               joined via the entity matcher.
             </p>
 
@@ -1382,7 +1466,7 @@ export default async function BDCDetailPage({ params }: PageProps) {
               </div>
             </div>
 
-            <p className="text-xs mt-3" style={{ color: "#6b6b88" }}>
+            <p className="text-xs mt-3" style={{ color: "var(--ink-4)" }}>
               HHI thresholds follow DOJ/FTC convention: &lt;1,500 diversified, 1,500–2,500 moderate,
               &gt;2,500 concentrated. Note: HHI here is computed only on sponsor-attributed
               positions, not on the BDC&apos;s full portfolio (un-mapped names are excluded).
@@ -1392,7 +1476,12 @@ export default async function BDCDetailPage({ params }: PageProps) {
         );
       })()}
       {/* Full position list — the long tail, deliberately last */}
-      <BDCHoldingsTable ticker={bdc.ticker} />
+      {/* Only this BDC's rows reach the client table, not every BDC's top 200. */}
+      <BDCHoldingsTable
+        ticker={bdc.ticker}
+        holdings={holdings.filter((h) => h.ticker === bdc.ticker)}
+        asOf={holdingsAsOfByTicker[bdc.ticker] ?? holdingsAsOf}
+      />
 
     </div>
   );

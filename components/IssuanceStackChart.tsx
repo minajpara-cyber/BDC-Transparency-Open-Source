@@ -4,7 +4,7 @@ import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Legend,
 } from "recharts";
 
-const COLORS = ["#6366f1", "#f59e0b", "#22c55e", "#06b6d4", "#a855f7", "#ec4899", "#5b5b78"];
+const COLORS = ["#6366f1", "#f59e0b", "#22c55e", "#06b6d4", "#a855f7", "#ec4899", "var(--ink-4)"];
 
 /** Quarterly gross equity issuance, stacked by the biggest issuers. */
 export default function IssuanceStackChart({
@@ -16,9 +16,9 @@ export default function IssuanceStackChart({
       <ResponsiveContainer>
         <BarChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
           <CartesianGrid stroke="#1e1e2e" strokeDasharray="3 3" vertical={false} />
-          <XAxis dataKey="quarter" tick={{ fill: "#6b7280", fontSize: 11 }} minTickGap={12} />
+          <XAxis dataKey="quarter" tick={{ fill: "var(--ink-4)", fontSize: 11 }} minTickGap={12} />
           <YAxis
-            tick={{ fill: "#6b7280", fontSize: 11 }}
+            tick={{ fill: "var(--ink-4)", fontSize: 11 }}
             tickFormatter={(v: number) => (v >= 1000 ? `$${(v / 1000).toFixed(1)}B` : `$${v}M`)}
             width={56}
           />

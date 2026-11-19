@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { memo, useDeferredValue, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ResponsiveContainer,
@@ -51,7 +51,7 @@ function listText(items: string[]): string {
 }
 
 const TIER_COLOR: Record<string, string> = {
-  High: "#ef4444",
+  High: "#f87171", // red-400: 4.5:1 or more as text, on the page and on its own tint
   Elevated: "#f59e0b",
   Watch: "#eab308",
 };
@@ -95,7 +95,7 @@ function fmtM(v: number): string {
 
 /** Tiny inline sparkline of the trailing mark trajectory (values 0..1). */
 function Sparkline({ data }: { data: number[] }) {
-  if (!data || data.length < 2) return <span style={{ color: "#4b4b66" }}>—</span>;
+  if (!data || data.length < 2) return <span style={{ color: "var(--ink-4)" }}>—</span>;
   const w = 64, h = 18, pad = 2;
   const lo = Math.min(...data), hi = Math.max(...data);
   const span = hi - lo || 1;
@@ -113,6 +113,32 @@ function Sparkline({ data }: { data: number[] }) {
   );
 }
 
+// Typing in the search box must stay quick: the query is deferred (see
+// WatchlistPage), and the 900-row table and the heavy sections that do not
+// depend on it are memoized, so a keystroke does not re-render them; the table
+// re-renders once the deferred query catches up.
+const NaForecastTableMemo = memo(NaForecastTable);
+const NaQuartileTrendMemo = memo(NaQuartileTrend);
+const CrossHolderDivergenceMemo = memo(CrossHolderDivergence);
+const CreditHeatmapMemo = memo(CreditHeatmap);
+const watchlistRowKey = (r: WatchlistRow) => `${r.ticker}|${r.company}|${r.maturity_date}|${r.investment_type}`;
+const WatchlistRowsTable = memo(function WatchlistRowsTable({ rows, columns }: {
+  rows: WatchlistRow[];
+  columns: Column<WatchlistRow>[];
+}) {
+  return (
+    <SortableTable<WatchlistRow>
+      data={rows}
+      columns={columns}
+      rowKey={watchlistRowKey}
+      initialSort={{ key: "score", dir: "desc" }}
+      dense
+      stickyHeader
+      emptyMessage="No positions match these filters."
+    />
+  );
+});
+
 function TierBadge({ tier }: { tier: string }) {
   const c = TIER_COLOR[tier] ?? "#8b8ba8";
   return (
@@ -128,6 +154,9 @@ export default function WatchlistPage() {
   const [mgr, setMgr] = useState<string>("All");
   const [fund, setFund] = useState<string>("All");
   const [q, setQ] = useState<string>("");
+  // The list, its counts and the CSV follow the deferred query, so the input
+  // updates at once and the filtering render can be interrupted by the next key.
+  const deferredQ = useDeferredValue(q);
   const [newOnly, setNewOnly] = useState(false);
   const [hideStructured, setHideStructured] = useState(true);
   // CLO / structured / fund positions are not scored, so the toggle only
@@ -180,15 +209,15 @@ export default function WatchlistPage() {
       if (fund !== "All" && r.ticker !== fund) return false;
       if (newOnly && !r.is_new) return false;
       if (hideStructured && r.is_structured) return false;
-      if (q) {
-        const needle = q.toLowerCase();
+      if (deferredQ) {
+        const needle = deferredQ.toLowerCase();
         const hay = [r.company, r.legal_name, r.ticker, r.manager, r.parent, r.industry]
           .map((s) => (s ?? "").toLowerCase());
         if (!hay.some((h) => h.includes(needle))) return false;
       }
       return true;
     });
-  }, [tier, mgr, fund, q, newOnly, hideStructured]);
+  }, [tier, mgr, fund, deferredQ, newOnly, hideStructured]);
 
   // Back-test hit rate by tier, lowest tier first.
   const tierRates = ["Watch", "Elevated", "High"]
@@ -252,7 +281,7 @@ export default function WatchlistPage() {
     return { data, topMgrs };
   }, [mgrLatest]);
 
-  const columns: Column<WatchlistRow>[] = [
+  const columns = useMemo<Column<WatchlistRow>[]>(() => [
     {
       key: "tier", label: "Tier", sortable: true,
       render: (r) => <TierBadge tier={r.tier} />,
@@ -270,13 +299,13 @@ export default function WatchlistPage() {
         <div>
           <div className="flex items-center gap-1.5">
             {r.borrower_slug
-              ? <Link href={`/borrowers/${r.borrower_slug}`} className="text-indigo-300 hover:text-indigo-200">{r.company}</Link>
+              ? <Link href={`/borrowers/${r.borrower_slug}`} prefetch={false} className="text-indigo-300 hover:text-indigo-200">{r.company}</Link>
               : <span className="text-white">{r.company}</span>}
             {r.is_new ? <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold"
               style={{ background: "#6366f122", color: "#a5b4fc", border: "1px solid #6366f155" }}>NEW</span> : null}
           </div>
-          <div className="text-xs" style={{ color: "#6b6b88" }}>
-            {r.legal_name ? <span style={{ color: "#52526a" }}>{r.legal_name} · </span> : null}
+          <div className="text-xs" style={{ color: "var(--ink-4)" }}>
+            {r.legal_name ? <span style={{ color: "var(--ink-4)" }}>{r.legal_name} · </span> : null}
             {r.industry ?? "—"}{r.maturity_date ? ` · mat ${r.maturity_date}` : ""}
           </div>
         </div>
@@ -285,7 +314,7 @@ export default function WatchlistPage() {
     {
       key: "ticker", label: "BDC", sortable: true,
       render: (r) => (
-        <Link href={`/bdcs/${r.ticker.toLowerCase()}`} className="font-medium text-indigo-300 hover:text-indigo-200">
+        <Link href={`/bdcs/${r.ticker.toLowerCase()}`} prefetch={false} className="font-medium text-indigo-300 hover:text-indigo-200">
           {r.ticker}
         </Link>
       ),
@@ -294,7 +323,7 @@ export default function WatchlistPage() {
       key: "manager", label: "Manager", sortable: true,
       render: (r) => (
         <span className="text-sm" style={{ color: "#c7c7e0" }}>
-          {r.manager}{r.parent ? <span style={{ color: "#6b6b88" }}> ({r.parent})</span> : null}
+          {r.manager}{r.parent ? <span style={{ color: "var(--ink-4)" }}> ({r.parent})</span> : null}
         </span>
       ),
     },
@@ -322,7 +351,7 @@ export default function WatchlistPage() {
         </div>
       ),
     },
-  ];
+  ], []);
 
   // The BDCs still on an earlier filing, grouped by that filing (newest first):
   // pooled figures name them rather than stamp the newest date on everything.
@@ -503,7 +532,7 @@ export default function WatchlistPage() {
                   </tbody>
                 </table>
               </div>
-              <p className="text-xs mt-2" style={{ color: "#6b6b88" }}>
+              <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
                 Top 25 of the {ewsRows.length} highest-ranked borrowers {asOfPhrase(ewsInfo.as_of ?? latest)}
                 {ewsIndustry ? `; ${ewsIndustry.n_hi.toLocaleString()} borrower positions across the universe are in the High tier` : ""}
                 {nHighUnlisted > 0
@@ -669,12 +698,12 @@ export default function WatchlistPage() {
 
       {/* Current non-accrual snapshots plus the publication-gated 4Q formation estimate */}
       <section className="mb-8">
-        <NaForecastTable />
+        <NaForecastTableMemo />
       </section>
 
       {/* Historical quartile comparisons remain withheld pending equivalent review */}
       <section className="mb-8">
-        <NaQuartileTrend />
+        <NaQuartileTrendMemo />
       </section>
 
       {/* BDC x quarter severity grid */}
@@ -697,7 +726,7 @@ export default function WatchlistPage() {
             </button>
           ))}
         </div>
-        <CreditHeatmap
+        <CreditHeatmapMemo
           title={`% of the funded book on the watchlist — ${WL_CUT_META[wlCut].label}`}
           description={
             `Pre-non-accrual stress by BDC and quarter, as a share of the funded book at amortized cost` +
@@ -718,10 +747,10 @@ export default function WatchlistPage() {
       </section>
 
       {/* Cross-holder non-accrual divergence */}
-      <CrossHolderDivergence />
+      <CrossHolderDivergenceMemo />
 
-      {/* Filters + main table */}
-      <section>
+      {/* Filters + main table (the home page's "Full watchlist" link lands here) */}
+      <section id="watchlist-table">
         <div className="flex flex-wrap items-center gap-3 mb-3">
           <h2 className="text-lg font-semibold text-white mr-2">The watchlist</h2>
           {["All", "High", "Elevated", "Watch"].map((t) => (
@@ -735,19 +764,19 @@ export default function WatchlistPage() {
           ))}
           <select value={mgr} onChange={(e) => { setMgr(e.target.value); setFund("All"); }}
             className="px-2.5 py-1 rounded text-xs"
-            style={{ background: "#12121c", color: "#c7c7e0", border: "1px solid #1e1e2e" }}>
+            style={{ background: "#12121c", color: "#c7c7e0", border: "1px solid var(--control-border)" }}>
             <option value="All">All managers</option>
             {managers.map((m) => <option key={m} value={m}>{m}</option>)}
           </select>
           <select value={fund} onChange={(e) => setFund(e.target.value)}
             className="px-2.5 py-1 rounded text-xs"
-            style={{ background: "#12121c", color: "#c7c7e0", border: "1px solid #1e1e2e" }}>
+            style={{ background: "#12121c", color: "#c7c7e0", border: "1px solid var(--control-border)" }}>
             <option value="All">All funds</option>
             {funds.map((f) => <option key={f} value={f}>{f}</option>)}
           </select>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search borrower / BDC…"
             className="px-2.5 py-1 rounded text-xs flex-1 min-w-[160px]"
-            style={{ background: "#12121c", color: "#c7c7e0", border: "1px solid #1e1e2e" }} />
+            style={{ background: "#12121c", color: "#c7c7e0", border: "1px solid var(--control-border)" }} />
           <label className="flex items-center gap-1.5 text-xs cursor-pointer" style={{ color: "#9ca3af" }}>
             <input type="checkbox" checked={newOnly} onChange={(e) => setNewOnly(e.target.checked)} />{" "}New only
           </label>
@@ -761,16 +790,8 @@ export default function WatchlistPage() {
               "maturity", "mark", "fv_m", "cost_m", "is_new", "signals"]}
             rows={csvRows} />
         </div>
-        <SortableTable<WatchlistRow>
-          data={rows}
-          columns={columns}
-          rowKey={(r) => `${r.ticker}|${r.company}|${r.maturity_date}|${r.investment_type}`}
-          initialSort={{ key: "score", dir: "desc" }}
-          dense
-          stickyHeader
-          emptyMessage="No positions match these filters."
-        />
-        <p className="text-xs mt-4 max-w-3xl" style={{ color: "#6b6b88" }}>
+        <WatchlistRowsTable rows={rows} columns={columns} />
+        <p className="text-xs mt-4 max-w-3xl" style={{ color: "var(--ink-4)" }}>
           How the list works: a borrower appears when the model gives it at least a 5% chance of going on non-accrual at that BDC
           within four quarters, and it shows the reasons that added most. All of a listed borrower&apos;s marked loans at that BDC
           appear, so a loan marked at par can be listed because of what is happening to its borrower. When a BDC marks its loans

@@ -20,12 +20,12 @@ export default function EwsTrendChart({ data, ticker }: { data: EwsTrendPoint[];
           <CartesianGrid stroke="#1e1e2e" strokeDasharray="3 3" />
           <XAxis
             dataKey="period_end"
-            tick={{ fill: "#6b7280", fontSize: 11 }}
+            tick={{ fill: "var(--ink-4)", fontSize: 11 }}
             tickFormatter={(v: string) => v.slice(0, 7)}
             minTickGap={40}
           />
           <YAxis
-            tick={{ fill: "#6b7280", fontSize: 11 }}
+            tick={{ fill: "var(--ink-4)", fontSize: 11 }}
             tickFormatter={(v: number) => `${v.toFixed(1)}%`}
             width={44}
           />

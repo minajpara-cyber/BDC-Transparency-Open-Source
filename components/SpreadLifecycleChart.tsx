@@ -21,9 +21,9 @@ export default function SpreadLifecycleChart({ data }: { data: SpreadLifecyclePo
       <ResponsiveContainer>
         <LineChart data={data} margin={{ top: 8, right: 12, bottom: 4, left: 0 }}>
           <CartesianGrid stroke="#1e1e2e" strokeDasharray="3 3" />
-          <XAxis dataKey="period_end" tick={{ fill: "#6b7280", fontSize: 11 }}
+          <XAxis dataKey="period_end" tick={{ fill: "var(--ink-4)", fontSize: 11 }}
             tickFormatter={(v: string) => v.slice(0, 7)} minTickGap={40} />
-          <YAxis tick={{ fill: "#6b7280", fontSize: 11 }}
+          <YAxis tick={{ fill: "var(--ink-4)", fontSize: 11 }}
             tickFormatter={(v: number) => `${v}`} width={44}
             domain={["dataMin - 40", "dataMax + 40"]} />
           <Tooltip

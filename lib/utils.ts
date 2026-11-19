@@ -1,5 +1,6 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { fmtDay } from "@/lib/pnavFormat";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -19,13 +20,10 @@ export function formatPercent(value: number, decimals = 1): string {
   return `${value.toFixed(decimals)}%`;
 }
 
+/** "2026-06-30" -> "Jun 30, 2026", read from the string itself: new Date()
+ *  would show Jun 29 in a US time zone (see lib/dates.ts). */
 export function formatDate(dateStr: string): string {
-  const date = new Date(dateStr);
-  return date.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+  return fmtDay(dateStr.slice(0, 10));
 }
 
 export function slugify(text: string): string {

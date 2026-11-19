@@ -168,7 +168,7 @@ export default function DividendCoverageTable({ rows }: { rows: IncomeTtmRow[] }
                     {r.ticker}
                   </Link>
                   {r.basis !== "gross" && (
-                    <span className="ml-1 text-[10px]" style={{ color: "#6b6b88" }}
+                    <span className="ml-1 text-[10px]" style={{ color: "var(--ink-4)" }}
                       title={r.basis === "net_of_collections"
                         ? "This filer prints PIK net of cash collected on PIK — understates gross PIK"
                         : "This filer prints only a broader 'non-cash investment income' line"}>
@@ -187,7 +187,7 @@ export default function DividendCoverageTable({ rows }: { rows: IncomeTtmRow[] }
                 <td className="px-3 py-2 text-right tabular-nums whitespace-nowrap" style={{ color: "#d1d5db" }}
                   title={r.recap.note || "not measurable yet"}>
                   {r.recapture_src === "net_basis" ? "net" : pct(r.recap.recapturePct, 0)}
-                  {r.recap.estimate && <span className="text-[10px] ml-1" style={{ color: "#6b6b88" }}>est.</span>}
+                  {r.recap.estimate && <span className="text-[10px] ml-1" style={{ color: "var(--ink-4)" }}>est.</span>}
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums font-semibold" style={{ background: covColor(r.recap.covExNetPik), color: "#fafafa" }}
                   title={r.recap.note || undefined}>

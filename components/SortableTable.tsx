@@ -131,7 +131,7 @@ export default function SortableTable<T>({
               <td
                 colSpan={columns.length + (getSubRows ? 1 : 0)}
                 className="px-4 py-8 text-center text-sm"
-                style={{ color: "#6b6b88" }}
+                style={{ color: "var(--ink-4)" }}
               >
                 {emptyMessage}
               </td>
@@ -180,7 +180,7 @@ export default function SortableTable<T>({
                             aria-label={isOpen ? "Hide position breakdown" : "Show position breakdown"}
                             title={isOpen ? "Hide position breakdown" : "Show each position on its own"}
                             className="flex items-center justify-center rounded transition-colors hover:text-white"
-                            style={{ color: isOpen ? "#a5b4fc" : "#6b6b88" }}
+                            style={{ color: isOpen ? "#a5b4fc" : "var(--ink-4)" }}
                             onClick={(e) => {
                               e.stopPropagation();
                               toggleExpand(key);

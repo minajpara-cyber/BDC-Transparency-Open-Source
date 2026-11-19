@@ -57,7 +57,7 @@ export default function NavPerShareChart({ points, defaultTickers }: { points: N
         </div>
         <select value={base} onChange={(e) => setBase(e.target.value)}
           className="text-xs rounded px-2 py-1 border"
-          style={{ background: "#0f0f16", borderColor: "#2d2d45", color: "#e5e7eb" }}>
+          style={{ background: "#0f0f16", borderColor: "var(--control-border)", color: "#e5e7eb" }}>
           <option value="2019-12-31">Since end-2019</option>
           <option value="2021-12-31">Since end-2021</option>
           <option value="2023-06-30">Last three years</option>
@@ -84,9 +84,9 @@ export default function NavPerShareChart({ points, defaultTickers }: { points: N
         <ResponsiveContainer>
           <LineChart data={data} margin={{ top: 10, right: 20, left: 0, bottom: 8 }}>
             <CartesianGrid stroke="#1e1e2e" vertical={false} />
-            <XAxis dataKey="period_end" tick={{ fill: "#6b6b88", fontSize: 11 }}
+            <XAxis dataKey="period_end" tick={{ fill: "var(--ink-4)", fontSize: 11 }}
               tickFormatter={(v: string) => v.slice(0, 7)} minTickGap={24} />
-            <YAxis tick={{ fill: "#6b6b88", fontSize: 11 }} width={44} domain={["auto", "auto"]} />
+            <YAxis tick={{ fill: "var(--ink-4)", fontSize: 11 }} width={44} domain={["auto", "auto"]} />
             <ReferenceLine y={100} stroke="#3b3b55" />
             <Tooltip contentStyle={{ background: "#0f0f16", border: "1px solid #2d2d45", fontSize: 12 }}
               labelStyle={{ color: "#e5e7eb" }}

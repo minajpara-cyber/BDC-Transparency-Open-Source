@@ -6,6 +6,10 @@ import { industryNaPool, naPoolExclusionText } from "@/lib/naCoverage";
 import { dataReleaseManifestPath, laggingIssuers, longTailReportingDate } from "@/lib/dataRelease";
 import { checkDataRelease } from "@/lib/dataReleaseCheck";
 import { creditPikPublication, formatPikPublication } from "@/lib/pikPublication";
+import { enrichedBDCs } from "@/lib/enrichBDC";
+import { routeMetadata } from "@/lib/routes";
+
+export const metadata = routeMetadata("/about");
 
 export default function AboutPage() {
   const lagging = laggingIssuers();
@@ -26,15 +30,16 @@ export default function AboutPage() {
   // The release file's checksums must still match the data this build ships;
   // otherwise its checks describe an earlier version of the data.
   const release = checkDataRelease();
+  // BDCs on the site whose filings we don't parse yet (their pages show catalog figures).
+  const nCatalogOnly = enrichedBDCs().filter((b) => !b.parsed).length;
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-white mb-3">About BDC Transparency</h1>
         <p className="text-base leading-relaxed" style={{ color: "#9ca3af" }}>
-          BDC Transparency is an open-source project that tracks software private credit investments made
-          by Business Development Companies (BDCs). We aggregate public data from SEC filings, quarterly
-          reports, and industry sources to provide transparency into one of the fastest-growing and least
-          transparent corners of private markets.
+          BDC Transparency is an open-source project that publishes loan-level data on the private credit held
+          by Business Development Companies (BDCs). It reads the BDCs&apos; own quarterly and annual SEC filings
+          and turns them into comparable figures, charts and downloads.
         </p>
       </div>
 
@@ -42,18 +47,18 @@ export default function AboutPage() {
       <div className="rounded-xl border p-6 mb-6" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
         <h2 className="font-semibold text-white mb-3">Mission</h2>
         <p className="text-sm leading-relaxed mb-4" style={{ color: "#d1d5db" }}>
-          Private credit has grown from a niche asset class to a $2 trillion market. Business Development
-          Companies—the publicly regulated vehicles that make private loans—now manage over $450 billion in
-          assets and have more than 29% exposure to software companies.
+          BDCs are publicly regulated funds that lend to mid-sized private companies. Every quarter each one
+          lists every loan it holds (the borrower, the terms, what it paid, what it says the loan is worth now,
+          and whether the borrower is still paying interest) in a schedule of investments inside its 10-Q or 10-K.
         </p>
         <p className="text-sm leading-relaxed mb-4" style={{ color: "#d1d5db" }}>
-          Despite being regulated, much of the data in BDC portfolios is scattered across thousands of pages
-          of SEC filings, inconsistently classified, and hard to aggregate. Industry misclassification is
-          rampant—Bloomberg found over 250 software loans worth $9B+ categorized under other industries.
+          That information is public but hard to use: it is spread over thousands of pages, each BDC lays its
+          table out differently, and the same borrower can carry different names and industry labels at
+          different lenders.
         </p>
         <p className="text-sm leading-relaxed" style={{ color: "#d1d5db" }}>
-          Our goal is to aggregate, standardize, and publish this data freely—enabling investors, researchers,
-          journalists, and regulators to understand the true concentration of risk in BDC software portfolios.
+          Our goal is to standardize it and publish it freely, so that investors, researchers, journalists and
+          regulators can see where credit stress is building across BDC loan books.
         </p>
       </div>
 
@@ -65,22 +70,22 @@ export default function AboutPage() {
             {
               icon: <BarChart3 size={18} />,
               title: "BDC Portfolios",
-              description: "Software exposure percentage, non-accrual rates, PIK rates, NAV, dividend yield, and credit quality metrics for 30+ BDCs.",
+              description: `Non-accrual and PIK rates, fair-value marks, sector mix, maturities, NAV and dividends for the ${siteMeta.n_bdcs} BDCs whose filings we parse, plus catalog figures (labelled as such) for ${nCatalogOnly} more.`,
             },
             {
               icon: <Database size={18} />,
-              title: "Portfolio Companies",
-              description: "Individual software companies held across BDC portfolios, including loan type, spread, maturity, fair value, and pricing.",
+              title: "Borrowers",
+              description: "Every company the parsed BDCs lend to, in every sector: loan type, spread, maturity, cost, fair value, and which BDCs hold it at what mark.",
             },
             {
               icon: <Shield size={18} />,
               title: "Credit Risk",
-              description: "Non-accrual positions, PIK-paying companies, restructured credits, and overall distress indicators across the BDC universe.",
+              description: "Non-accrual loans, PIK-paying loans, loan modifications, an early-warning watchlist and default rates by vintage year.",
             },
             {
               icon: <FileText size={18} />,
-              title: "Market Trends",
-              description: "Historical trends in BDC AUM growth, software exposure trajectory, PIK rates, non-accrual rates, and fundraising activity.",
+              title: "History",
+              description: "Quarterly series back to each BDC's earliest parsed filing, so every figure can be read against its own past.",
             },
           ].map((item) => (
             <div key={item.title} className="flex gap-3 p-4 rounded-lg" style={{ background: "#0f0f16", border: "1px solid #1e1e2e" }}>
@@ -94,39 +99,65 @@ export default function AboutPage() {
         </div>
       </div>
 
-      {/* Data Sources */}
-      <div className="rounded-xl border p-6 mb-6" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
-        <h2 className="font-semibold text-white mb-4">Data Sources</h2>
+      {/* Data Sources — only what the data pipeline actually reads. */}
+      <div id="data-sources" className="rounded-xl border p-6 mb-6 scroll-mt-6" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
+        <h2 className="font-semibold text-white mb-1">Data Sources</h2>
+        <p className="text-xs mb-4 leading-relaxed" style={{ color: "#8b8ba8" }}>
+          Everything the data is built from. The SEC filings come first; the other sources fill specific gaps,
+          and the page that uses each one says so.
+        </p>
         <div className="space-y-3">
           {[
             {
-              source: "SEC EDGAR — Consolidated Schedule of Investments",
-              description: "The primary data source. Every BDC files quarterly (10-Q) and annual (10-K) reports including a detailed Schedule of Investments listing every loan, its fair value, interest rate, and status.",
-              url: "https://www.sec.gov/data-research/sec-markets-data/bdc-data-sets",
+              source: "SEC EDGAR: 10-Q and 10-K filings",
+              description: `The primary source. For each of the ${siteMeta.n_bdcs} BDCs we parse, we download every quarterly (10-Q) and annual (10-K) report and read its schedule of investments (every loan, its terms, cost, fair value and non-accrual or PIK status), along with the income statement, cash-flow statement and distributions.`,
+              url: "https://www.sec.gov/edgar/search/#/q=%22schedule%20of%20investments%22&forms=10-K%2C10-Q",
+            },
+            {
+              source: "SEC XBRL financial data",
+              description: "The tagged figures BDCs file with each report: NAV per share, investment income, distributions declared, PIK income and share counts.",
             },
             {
               source: "SEC BDC Data Sets",
-              description: "The SEC publishes structured BDC data extracted from XBRL filings, including schedule of investments reports, financial data sets, and summary data.",
+              description: "The SEC's bulk schedule-of-investments data for BDCs we don't parse ourselves. Used for the industry mark comparisons and the borrower universe; it can run behind the filings (see Data notes).",
               url: "https://www.sec.gov/data-research/sec-markets-data/bdc-data-sets",
             },
             {
-              source: "BDC Quarterly Reports & Press Releases",
-              description: "Quarterly earnings releases and investor presentations from individual BDCs provide supplemental portfolio data, sector breakdowns, and management commentary.",
+              source: "Share prices and dividend record dates",
+              description: "Daily closing prices of the listed BDCs from Yahoo Finance's public chart data (Stooq when Yahoo has none), and dividend record dates from Nasdaq's dividend history (dates only, never amounts). Used on the Price/NAV page.",
             },
             {
-              source: "Industry Research",
-              description: "Published analyses from S&P Global, Octus (formerly Reorg), BDC Credit Reporter, KBRA, Bloomberg, and PitchBook on BDC software exposure and private credit trends.",
+              source: "FRED (Federal Reserve Bank of St. Louis)",
+              description: "Quarter-end base rates (SOFR, prime and foreign interbank rates) to split a loan's coupon into cash and PIK, Federal Reserve exchange rates to convert loans made in other currencies to US dollars, and the high-yield spread and fed funds rate overlaid on some credit charts.",
+              url: "https://fred.stlouisfed.org/",
             },
             {
-              source: "Secondary Market Pricing",
-              description: "Secondary market bid/offer data published by JPMorgan and other dealers provides real-time price discovery for illiquid private credit instruments.",
+              source: "Apollo Debt Solutions holdings report",
+              description: "Apollo's quarterly supplement for its ADS fund names the operating company behind each loan. We use it only to name borrowers that the filings list under holding-company names.",
+            },
+            {
+              source: "bdctransparency.io (external site)",
+              description: "A separate website, not part of this project. Its borrower alias list and sponsor-to-company map supply operating names for some borrowers and the private-equity sponsor links on the Sponsors pages.",
+            },
+            {
+              source: "Hand-entered figures",
+              description: "Typed in by hand rather than read from a filing: catalog estimates for the BDCs whose filings we don't parse yet, and the market context on the Market trends page (industry AUM, non-traded fundraising, news items). Each is labelled where it appears.",
+            },
+            {
+              source: "AI-assigned labels",
+              description: "Sector, sub-sector and a one-line description for the largest borrowers, and the software-versus-services split on the Market trends page. Labels only: no loan amount, mark or financial figure comes from them (see Sector classification below).",
+            },
+            {
+              source: "Public financings, for checking only",
+              description: "A small hand-compiled set of financings from press releases and the trade press, used only to test how we date loans on the Vintage page.",
             },
           ].map((item) => (
             <div key={item.source} className="p-4 rounded-lg" style={{ background: "#0f0f16", border: "1px solid #1e1e2e" }}>
               <div className="flex items-start justify-between gap-2">
                 <div className="text-sm font-medium text-white">{item.source}</div>
                 {item.url && (
-                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-xs flex-shrink-0" style={{ color: "#6366f1" }}>
+                  <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-xs flex-shrink-0" style={{ color: "#818cf8" }}
+                    aria-label={`Visit ${item.source} (opens in a new tab)`}>
                     Visit →
                   </a>
                 )}
@@ -181,7 +212,7 @@ export default function AboutPage() {
           )}
         </ul>
         {release.verified && release.releaseId && (
-          <p className="text-xs mt-4" style={{ color: "#6b6b88" }}>
+          <p className="text-xs mt-4" style={{ color: "var(--ink-4)" }}>
             Release {release.releaseId}. For technical readers, the{" "}
             <a href={dataReleaseManifestPath} className="underline">release file</a>{" "}lists every data file&apos;s
             version and checksum.
@@ -189,8 +220,8 @@ export default function AboutPage() {
         )}
       </div>
 
-      {/* BDC Basics */}
-      <div className="rounded-xl border p-6 mb-6" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
+      {/* BDC Basics (the home page's one-line explainer links here) */}
+      <div id="bdc-basics" className="rounded-xl border p-6 mb-6 scroll-mt-6" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
         <h2 className="font-semibold text-white mb-4">BDC Basics</h2>
         <div className="space-y-4">
           {[
@@ -290,7 +321,7 @@ export default function AboutPage() {
 
         <h3 className="text-sm font-semibold text-white mt-4 mb-2">Sector classification &amp; borrower profiles</h3>
         <p className="text-xs leading-relaxed mb-2" style={{ color: "#9ca3af" }}>
-          Sectors come from the SOI&apos;s disclosed industry where available. BDCs that don&apos;t
+          Sectors come from the industry each schedule of investments discloses, where it gives one. BDCs that don&apos;t
           disclose one (Main Street, and Barings before its parser was fixed) are filled by a layered
           enrichment — the BDC&apos;s own prior-quarter label, then cross-BDC consensus on the same
           borrower, then curated metadata, then a conservative borrower-name keyword classifier, else
@@ -301,7 +332,7 @@ export default function AboutPage() {
         <p className="text-xs leading-relaxed mb-3" style={{ color: "#9ca3af" }}>
           The largest ~180 borrowers also carry a model-curated profile (canonical sector, sub-sector,
           one-line business description), shown on the borrower pages and the{" "}
-          <Link href="/companies" className="text-indigo-400 hover:underline">watchlist</Link>.
+          <Link href="/borrowers" className="text-indigo-400 hover:underline">borrower universe</Link>.
           <span className="text-white"> No revenue, EBITDA or sponsor figures are model-generated</span>{" "}—
           only checkable classification fields, with cryptic shell-entity names left blank rather than
           guessed. Sponsor attribution links borrowers to PE firms via the entity matcher plus a curated
@@ -329,7 +360,7 @@ export default function AboutPage() {
               new BDC additions, and improved industry classification logic.
             </p>
             <a
-              href="https://github.com/andylai119-prog/bdc-transparency-open-source"
+              href="https://github.com/minajpara-cyber/BDC-Transparency-Open-Source"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all"

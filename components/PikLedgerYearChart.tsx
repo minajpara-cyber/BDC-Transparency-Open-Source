@@ -22,7 +22,7 @@ const SERIES = [
   { key: "collected", label: "Collected (estimate: repaid or refinanced at par)", color: "#86efac" },
   { key: "in_book_performing", label: "Still in the book, performing (observed)", color: "#a5b4fc" },
   { key: "in_book_impaired", label: "In impaired loans (observed)", color: "#fcd34d" },
-  { key: "in_book_unknown", label: "Still in the book, PIK status unknown", color: "#6b7280" },
+  { key: "in_book_unknown", label: "Still in the book, PIK status unknown", color: "var(--ink-4)" },
   { key: "lost", label: "Lost (estimated from last mark)", color: "#fca5a5" },
 ] as const;
 
@@ -58,8 +58,8 @@ export default function PikLedgerYearChart({ rows, latestYear }: { rows: PikLedg
         <ResponsiveContainer>
           <BarChart data={data} margin={{ top: 10, right: 20, left: 0, bottom: 8 }}>
             <CartesianGrid stroke="#1e1e2e" vertical={false} />
-            <XAxis dataKey="year" tick={{ fill: "#6b6b88", fontSize: 11 }} />
-            <YAxis tick={{ fill: "#6b6b88", fontSize: 11 }} width={52}
+            <XAxis dataKey="year" tick={{ fill: "var(--ink-4)", fontSize: 11 }} />
+            <YAxis tick={{ fill: "var(--ink-4)", fontSize: 11 }} width={52}
               tickFormatter={(v: number) => (mode === "pct" ? `${v.toFixed(0)}%` : `$${v.toLocaleString()}m`)}
               domain={mode === "pct" ? [0, 100] : [0, "auto"]} />
             <Tooltip contentStyle={{ background: "#0f0f16", border: "1px solid #2d2d45", fontSize: 12 }}

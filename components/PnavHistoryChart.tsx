@@ -45,12 +45,12 @@ export default function PnavHistoryChart({
           <CartesianGrid stroke="#1e1e2e" strokeDasharray="3 3" />
           <XAxis
             dataKey="date"
-            tick={{ fill: "#6b7280", fontSize: 11 }}
+            tick={{ fill: "var(--ink-4)", fontSize: 11 }}
             tickFormatter={(v: string) => v.slice(0, 7)}
             minTickGap={50}
           />
           <YAxis
-            tick={{ fill: "#6b7280", fontSize: 11 }}
+            tick={{ fill: "var(--ink-4)", fontSize: 11 }}
             tickFormatter={(v: number) => `${v.toFixed(2)}x`}
             domain={["auto", "auto"]}
             width={48}
@@ -62,7 +62,7 @@ export default function PnavHistoryChart({
           />
           <Legend wrapperStyle={{ fontSize: 12 }} />
           <ReferenceLine y={1} stroke="#4b4b6b" strokeDasharray="4 4"
-            label={{ value: "NAV", fill: "#6b6b88", fontSize: 10, position: "insideTopRight" }} />
+            label={{ value: "NAV", fill: "var(--ink-4)", fontSize: 10, position: "insideTopRight" }} />
           {series.map((s) => (
             <Line key={s.name} type="monotone" dataKey={s.name} name={s.name}
               stroke={s.color} strokeWidth={s.width ?? 1.6}

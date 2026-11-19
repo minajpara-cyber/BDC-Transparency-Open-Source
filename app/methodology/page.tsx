@@ -9,6 +9,9 @@ import { FLOATING_CASH_LEG_NOTE, PIK_ORIGINS, PIK_ORIGIN_EXPLAIN, PIK_ORIGIN_LAB
   severeTypeList } from "@/lib/pikOrigin";
 import { joinList } from "@/lib/joinList";
 import { stressedCounts } from "@/data/stressed_positions";
+import { routeMetadata } from "@/lib/routes";
+
+export const metadata = routeMetadata("/methodology");
 
 // Latest industry split of severe PIK by type and the back-test behind the
 // dividend-support PIK sign — all read from the exported data.
@@ -700,7 +703,7 @@ export default function MethodologyPage() {
         </div>
       </section>
 
-      <div className="text-xs mt-8" style={{ color: "#6b6b88" }}>
+      <div className="text-xs mt-8" style={{ color: "var(--ink-4)" }}>
         Suggestions or corrections? Open an issue at{" "}
         <Link href="https://github.com/minajpara-cyber/BDC-Transparency-Open-Source" className="hover:text-white underline" style={{ color: "#a5b4fc" }}>
           github.com/minajpara-cyber/BDC-Transparency-Open-Source

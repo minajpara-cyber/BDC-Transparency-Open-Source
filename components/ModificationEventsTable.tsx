@@ -152,13 +152,13 @@ export default function ModificationEventsTable({ events }: { events: PublishedM
             {shown.map((e, i) => (
               <tr key={e.event_id} className="border-t" style={{ borderColor: "#1a1a28", background: i % 2 === 0 ? "#111118" : "#0f0f16" }}>
                 <td className="px-4 py-2.5">
-                  <Link href={`/bdcs/${e.ticker.toLowerCase()}`} className="text-xs font-mono font-semibold hover:text-white" style={{ color: "#a5b4fc" }}>
+                  <Link href={`/bdcs/${e.ticker.toLowerCase()}`} prefetch={false} className="text-xs font-mono font-semibold hover:text-white" style={{ color: "#a5b4fc" }}>
                     {e.ticker}
                   </Link>
                 </td>
                 <td className="px-4 py-2.5">
                   {borrowerSlug(e) ? (
-                    <Link href={`/borrowers/${borrowerSlug(e)}`} className="text-sm text-white hover:text-indigo-400 transition-colors">
+                    <Link href={`/borrowers/${borrowerSlug(e)}`} prefetch={false} className="text-sm text-white hover:text-indigo-400 transition-colors">
                       {e.company}
                     </Link>
                   ) : (
@@ -218,7 +218,7 @@ export default function ModificationEventsTable({ events }: { events: PublishedM
         </table>
       </div>
       {rows.length > MAX_ROWS && (
-        <div className="px-5 py-2.5 text-xs border-t" style={{ color: "#6b6b88", borderColor: "#1e1e2e" }}>
+        <div className="px-5 py-2.5 text-xs border-t" style={{ color: "var(--ink-4)", borderColor: "#1e1e2e" }}>
           Showing top {MAX_ROWS} of {rows.length}{" "}by cost. Refine with the filters above.
         </div>
       )}

@@ -35,7 +35,7 @@ const SERIES: Array<{ key: keyof Omit<CompositionPoint, "period_end">; label: st
   { key: "pct_subordinated",   label: "Subordinated",     color: "#ef4444" },
   { key: "pct_structured_jv",  label: "Structured / JV",  color: "#06b6d4" },
   { key: "pct_equity",         label: "Equity",           color: "#a855f7" },
-  { key: "pct_other",          label: "Other",            color: "#6b6b88" },
+  { key: "pct_other",          label: "Other",            color: "var(--ink-4)" },
 ];
 
 export default function AssetCompositionChart({ data, title, subtitle }: Props) {

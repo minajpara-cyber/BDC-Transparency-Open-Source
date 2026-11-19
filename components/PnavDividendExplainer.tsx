@@ -26,7 +26,7 @@ function ExampleCard({ ex }: { ex: PnavExample }) {
         <span className="text-xs" style={{ color: "#8b8ba8" }}>
           pays {ex.freq} · {fmtAmt(ex.amount)}{" "}dividend went ex on {fmtDay(ex.exDate)}
         </span>
-        <span className="text-[11px]" style={{ color: "#6b6b88" }}>
+        <span className="text-[11px]" style={{ color: "var(--ink-4)" }}>
           {ex.quiet
             ? "(a quiet trading day, chosen so the dividend effect is easy to see)"
             : "(its latest regular dividend in the past year)"}
@@ -221,7 +221,7 @@ export default function PnavDividendExplainer({
               </p>
             )}
             {dc && (
-              <p className="text-xs" style={{ color: "#6b6b88" }}>
+              <p className="text-xs" style={{ color: "var(--ink-4)" }}>
                 Dividend amounts come from Yahoo Finance&apos;s ex-date history (regular, supplemental and
                 special). For the {dc.bdcs}{" "}BDCs whose filings we parse they were checked against the
                 distributions each filing reports: {dc.ok}{" "}of {dc.quarters}{" "}quarters agree, {dc.timing}{" "}

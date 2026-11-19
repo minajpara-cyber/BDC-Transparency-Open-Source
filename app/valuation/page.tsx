@@ -7,6 +7,7 @@ import PnavHistoryChart, { PnavChartSeries } from "@/components/PnavHistoryChart
 import IssuanceStackChart from "@/components/IssuanceStackChart";
 import PnavDividendExplainer from "@/components/PnavDividendExplainer";
 import { fmtAmt, fmtDay } from "@/lib/pnavFormat";
+import { addDays } from "@/lib/dates";
 import {
   pnavAsOf, pnavSnapshots, pnavSeries, pnavAggregate, managerPnav, pnavExamples, pnavEvaluation,
   type PnavSnapshot,
@@ -80,9 +81,7 @@ export default function ValuationPage() {
   const q1Label = issuerModel.find((r) => r.est_q1_label)?.est_q1_label ?? "next Q";
   const q2Label = issuerModel.find((r) => r.est_q2_label)?.est_q2_label ?? "Q after";
 
-  const asOfDate = new Date(pnavAsOf + "T12:00:00");
-  const from = new Date(asOfDate.getTime() - RANGES[range] * 86400_000)
-    .toISOString().slice(0, 10);
+  const from = addDays(pnavAsOf, -RANGES[range]);
 
   // ---- stat strip
   const stats = useMemo(() => {
@@ -154,7 +153,7 @@ export default function ValuationPage() {
   const scoreTier = (s: number) =>
     s >= 60 ? { label: "High", color: "#22c55e" }
       : s >= 35 ? { label: "Medium", color: "#f59e0b" }
-        : { label: "Low", color: "#5b5b78" };
+        : { label: "Low", color: "var(--ink-4)" };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -244,7 +243,7 @@ export default function ValuationPage() {
           ))}
           <select value="" onChange={(e) => { if (e.target.value) setPicked([...picked, e.target.value]); }}
             className="px-2 py-1 rounded text-xs"
-            style={{ background: "#1a1a28", border: "1px solid #2d2d50", color: "#9ca3af" }}>
+            style={{ background: "#1a1a28", border: "1px solid var(--control-border)", color: "#9ca3af" }}>
             <option value="">+ add BDC…</option>
             {allTickers.filter((t) => !picked.includes(t)).map((t) => (
               <option key={t} value={t}>{t}</option>
@@ -316,7 +315,7 @@ export default function ValuationPage() {
                       <span className="font-mono font-semibold" style={{ color: "#c7c7e0" }}
                         title={r.name}>{r.ticker}</span>
                     )}
-                    <span className="ml-1.5" style={{ color: "#5b5b78" }}>{r.manager}</span>
+                    <span className="ml-1.5" style={{ color: "var(--ink-4)" }}>{r.manager}</span>
                   </td>
                   <td className="px-2.5 py-2 text-right tabular-nums text-white">${r.navPs.toFixed(2)}</td>
                   <td className="px-2.5 py-2 text-right tabular-nums whitespace-nowrap"
@@ -327,7 +326,7 @@ export default function ValuationPage() {
                   <td className="px-2.5 py-2 text-right tabular-nums whitespace-nowrap cursor-help"
                     style={{ color: "#c7c7e0" }} title={navEstTitle(r)}>
                     ${r.navEst.toFixed(2)}
-                    <span className="ml-1 text-[10px]" style={{ color: "#6b6b88" }}>
+                    <span className="ml-1 text-[10px]" style={{ color: "var(--ink-4)" }}>
                       {r.navEst >= r.navPs ? "+" : "−"}{Math.abs(r.navEst - r.navPs).toFixed(2)}
                     </span>
                   </td>
@@ -361,7 +360,7 @@ export default function ValuationPage() {
             </tbody>
           </table>
         </div>
-        <p className="text-xs mt-3" style={{ color: "#6b6b88" }}>
+        <p className="text-xs mt-3" style={{ color: "var(--ink-4)" }}>
           Amber NAV dates are behind the latest quarter end on the page ({fmtDay(latestNavDate)}):
           that BDC hasn&apos;t reported it yet, or SEC&apos;s XBRL feed is still processing its
           filing. The small figure beside &quot;NAV today&quot; is how far the roll-forward has moved it
@@ -430,7 +429,7 @@ export default function ValuationPage() {
                       {m.minPb.toFixed(2)}–{m.maxPb.toFixed(2)}x
                     </td>
                     <td className="px-2.5 py-2 text-right tabular-nums whitespace-nowrap"
-                      style={{ color: delta == null ? "#5b5b78" : delta >= 0 ? "#22c55e" : "#ef4444" }}>
+                      style={{ color: delta == null ? "var(--ink-4)" : delta >= 0 ? "#22c55e" : "#ef4444" }}>
                       {m.wpb1yAgo != null ? `${m.wpb1yAgo.toFixed(2)}x` : "—"}
                       {delta != null && ` ${delta >= 0 ? "↑" : "↓"}`}
                     </td>
@@ -527,12 +526,12 @@ export default function ValuationPage() {
                     </td>
                     <td className="px-2.5 py-2 text-right">
                       <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold tabular-nums"
-                        style={{ background: `${tier.color}1a`, color: tier.color, border: `1px solid ${tier.color}44` }}>
+                        style={{ background: `color-mix(in srgb, ${tier.color} 10%, transparent)`, color: tier.color, border: `1px solid color-mix(in srgb, ${tier.color} 27%, transparent)` }}>
                         {r.score.toFixed(0)} {tier.label}
                       </span>
                     </td>
                     <td className="px-2.5 py-2 text-right tabular-nums font-semibold"
-                      style={{ color: (r.est_q1_m ?? 0) >= 1 ? "#e5e7eb" : "#5b5b78" }}
+                      style={{ color: (r.est_q1_m ?? 0) >= 1 ? "#e5e7eb" : "var(--ink-4)" }}
                       title={r.est_q1_obs_w
                         ? `${r.est_q1_obs_w.toFixed(0)}% of this estimate comes from share growth already reported this quarter`
                         : "Modelled from premium regime and trailing issuance"}>
@@ -542,11 +541,11 @@ export default function ValuationPage() {
                       )}
                     </td>
                     <td className="px-2.5 py-2 text-right tabular-nums font-semibold"
-                      style={{ color: (r.est_q2_m ?? 0) >= 1 ? "#e5e7eb" : "#5b5b78" }}>
+                      style={{ color: (r.est_q2_m ?? 0) >= 1 ? "#e5e7eb" : "var(--ink-4)" }}>
                       {r.est_q2_m == null ? "—" : fmtM(r.est_q2_m)}
                     </td>
                     <td className="px-2.5 py-2 text-right tabular-nums font-semibold"
-                      style={{ color: r.est_12m_m >= 1 ? "#e5e7eb" : "#5b5b78" }}>
+                      style={{ color: r.est_12m_m >= 1 ? "#e5e7eb" : "var(--ink-4)" }}>
                       {fmtM(r.est_12m_m)}
                     </td>
                   </tr>
@@ -555,7 +554,7 @@ export default function ValuationPage() {
             </tbody>
           </table>
         </div>
-        <p className="text-xs mt-3" style={{ color: "#6b6b88" }}>
+        <p className="text-xs mt-3" style={{ color: "var(--ink-4)" }}>
           Top 20 of {issuerModel.length}{" "}shown, ranked by score. TTM issued prefers cash
           proceeds from common-stock issuance; where a filer only tags the equity
           roll-forward, that value is used instead. These are scenarios, not guidance.

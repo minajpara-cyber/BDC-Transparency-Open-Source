@@ -87,7 +87,7 @@ export default function SponsorHistoryChart({ rows, mode, height = 240 }: Props)
               yAxisId="coverage"
               orientation="right"
               domain={[0, 100]}
-              tick={{ fill: "#6b7280", fontSize: 10 }}
+              tick={{ fill: "var(--ink-4)", fontSize: 10 }}
               tickFormatter={(v: number) => `${v.toFixed(0)}%`}
               width={34}
             />
@@ -158,7 +158,7 @@ export default function SponsorHistoryChart({ rows, mode, height = 240 }: Props)
                   dataKey="pik_observation_coverage_pct"
                   name="PIK observation coverage"
                   yAxisId="coverage"
-                  stroke="#6b7280"
+                  stroke="var(--ink-4)"
                   strokeWidth={1.5}
                   strokeDasharray="2 4"
                   dot={false}

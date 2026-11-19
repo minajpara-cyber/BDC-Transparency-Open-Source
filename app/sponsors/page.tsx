@@ -33,7 +33,7 @@ const NEGATIVE_KEYS = new Set<SortKey>([
 const THIN_COVERAGE = 5;
 
 function pctColor(value: number, key: SortKey, thin: boolean): string {
-  if (thin) return "#6b6b88";
+  if (thin) return "var(--ink-4)";
   if (!NEGATIVE_KEYS.has(key)) return "#d1d5db";
   if (value >= 25) return "#f87171";
   if (value >= 10) return "#fbbf24";
@@ -123,9 +123,9 @@ export default function SponsorsIndexPage() {
         <h1 className="text-2xl sm:text-3xl font-bold text-white mb-1">PE sponsor exposure</h1>
         <p className="text-sm" style={{ color: "#9ca3af" }}>
           Borrowers in our index attributed to each private-equity sponsor, with a
-          credit lens layered on top. Sponsor mapping comes from bdctransparency.io&apos;s
-          curated company list; we intersect with our SOI parsing across every BDC we
-          cover to pull per-sponsor exposure and credit metrics.
+          credit lens layered on top. Sponsor mapping comes from the curated company list of
+          bdctransparency.io (an external site, separate from this one); we match it to the
+          loans in the filings of every BDC we cover to pull per-sponsor exposure and credit metrics.
         </p>
       </div>
 
@@ -146,24 +146,24 @@ export default function SponsorsIndexPage() {
         <div className="rounded-xl p-4 border" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
           <div className="text-xs mb-1" style={{ color: "#8b8ba8" }}>Sponsor-positions sum</div>
           <div className="text-2xl font-bold text-white">{totalCompanies}</div>
-          <div className="text-xs mt-1" style={{ color: "#6b6b88" }}>incl. co-sponsorships</div>
+          <div className="text-xs mt-1" style={{ color: "var(--ink-4)" }}>incl. co-sponsorships</div>
         </div>
       </div>
 
       {/* Search */}
       <div className="flex flex-col sm:flex-row gap-3 mb-4">
         <div className="relative flex-1 max-w-sm">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-4" />
           <input
             type="text"
             placeholder="Filter sponsor name..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-lg text-sm border outline-none"
-            style={{ background: "#111118", borderColor: "#2d2d45", color: "#d1d5db" }}
+            className="w-full pl-9 pr-4 py-2 rounded-lg text-sm border"
+            style={{ background: "#111118", borderColor: "var(--control-border)", color: "#d1d5db" }}
           />
         </div>
-        <div className="text-xs self-center" style={{ color: "#6b6b88" }}>
+        <div className="text-xs self-center" style={{ color: "var(--ink-4)" }}>
           {rows.length} of {sponsors.length}{" "}sponsors · position-count weighted
         </div>
       </div>
@@ -242,7 +242,7 @@ export default function SponsorsIndexPage() {
                   title="Of this sponsor's loans that have left a BDC's book across our panel, the share that left in distress or restructured: when the borrower left the BDC, ever on non-accrual, or a last mark below 85¢ (or below 90¢ after a mark under 80¢) with a markdown on cost or purchase price; when it kept other debt there, a restructuring into new equity, a smaller loan or more junior debt. A vehicle that leaves (CLO and other structured notes, joint ventures, funds, securitizations) is not a distress exit. A proxy — the filings do not say why a loan left. The number in brackets is the count of exits."
                 >
                   {renderSortButton({ k: "pct_exits_distress", label: "Distress exits", align: "right" })}
-                  <div className="text-[10px] font-normal normal-case whitespace-nowrap text-right" style={{ color: "#6b6b88" }}>
+                  <div className="text-[10px] font-normal normal-case whitespace-nowrap text-right" style={{ color: "var(--ink-4)" }}>
                     (proxy: non-accrual, low exit mark, restructuring)
                   </div>
                 </th>
@@ -252,7 +252,7 @@ export default function SponsorsIndexPage() {
                   title="Summed over the sponsor's distress exits: last reported fair value minus cost at exit, USD. A proxy for the realized loss — the last mark is not the sale price."
                 >
                   {renderSortButton({ k: "realized_loss_usd", label: "Realized-loss proxy", align: "right" })}
-                  <div className="text-[10px] font-normal normal-case whitespace-nowrap text-right" style={{ color: "#6b6b88" }}>
+                  <div className="text-[10px] font-normal normal-case whitespace-nowrap text-right" style={{ color: "var(--ink-4)" }}>
                     (last FV − cost at exit)
                   </div>
                 </th>
@@ -262,7 +262,7 @@ export default function SponsorsIndexPage() {
               {rows.map((s, i) => {
                 const thin = s.n_companies < THIN_COVERAGE;
                 const nameColor = thin ? "#8b8ba8" : "#ffffff";
-                const numColor  = thin ? "#6b6b88" : "#d1d5db";
+                const numColor  = thin ? "var(--ink-4)" : "#d1d5db";
                 const fvColor   = thin ? "#8b8ba8" : "#ffffff";
                 const pik = sponsorPikPublication(s);
                 const pikRange = pikRangeText(pik, 1);
@@ -281,11 +281,12 @@ export default function SponsorsIndexPage() {
                   <td className="px-4 py-3">
                     <Link
                       href={`/sponsors/${s.sponsor_slug}`}
+                      prefetch={false /* a long table: load a sponsor page on click, not on scroll */}
                       className="text-sm font-medium hover:text-indigo-400"
                       style={{ color: nameColor }}
                     >
                       {s.sponsor}
-                      {thin && <span style={{ color: "#6b6b88" }}>{" *"}</span>}
+                      {thin && <span style={{ color: "var(--ink-4)" }}>{" *"}</span>}
                     </Link>
                   </td>
                   <td className="px-3 py-3 text-right text-sm" style={{ color: nameColor }}>{s.n_companies}</td>
@@ -300,14 +301,14 @@ export default function SponsorsIndexPage() {
                   </td>
                   <td
                     className="px-3 py-3 text-right text-sm font-mono border-l"
-                    style={{ borderColor: "#1a1a28", color: s.pct_below_95 == null ? "#6b6b88" : pctColor(s.pct_below_95, "pct_below_95", thin) }}
+                    style={{ borderColor: "#1a1a28", color: s.pct_below_95 == null ? "var(--ink-4)" : pctColor(s.pct_below_95, "pct_below_95", thin) }}
                     title={`${s.n_positions_marked} of ${s.n_positions} loans have a usable par`}
                   >
                     {s.pct_below_95 == null ? "—" : `${s.pct_below_95.toFixed(1)}%`}
                   </td>
                   <td
                     className="px-3 py-3 text-right text-sm font-mono"
-                    style={{ color: s.pct_below_90 == null ? "#6b6b88" : pctColor(s.pct_below_90, "pct_below_90", thin) }}
+                    style={{ color: s.pct_below_90 == null ? "var(--ink-4)" : pctColor(s.pct_below_90, "pct_below_90", thin) }}
                   >
                     {s.pct_below_90 == null ? "—" : `${s.pct_below_90.toFixed(1)}%`}
                   </td>
@@ -324,7 +325,7 @@ export default function SponsorsIndexPage() {
                     title={`${pik.reason}${pikRange ? ` Range ${pikRange}.` : ""}${pik.observationCoveragePct == null ? "" : ` (${pik.observationCoveragePct.toFixed(1)}% observation coverage${s.n_positions_pik_applicable == null ? "" : ` across ${s.n_positions_pik_applicable} applicable positions`})`}`}
                   >
                     <div className="text-sm whitespace-nowrap">{formatPikPublication(pik, 1)}</div>
-                    <div className="text-[10px] whitespace-nowrap" style={{ color: thin ? "#55556e" : "#6b6b88" }}>
+                    <div className="text-[10px] whitespace-nowrap" style={{ color: thin ? "var(--ink-4)" : "var(--ink-4)" }}>
                       {pik.observationCoveragePct == null
                         ? "no applicable positions"
                         : `${pik.observationCoveragePct.toFixed(0)}% observed`}
@@ -340,11 +341,11 @@ export default function SponsorsIndexPage() {
                   <td
                     className="px-3 py-3 text-right text-sm font-mono border-l"
                     style={{ borderColor: "#1a1a28",
-                             color: s.n_exits < 3 ? "#6b6b88" : pctColor(s.pct_exits_distress, "pct_exits_distress", thin) }}
+                             color: s.n_exits < 3 ? "var(--ink-4)" : pctColor(s.pct_exits_distress, "pct_exits_distress", thin) }}
                     title={`${s.n_distress ?? 0} distress of ${s.n_exits} exits${s.n_exits < 3 ? " — too few exits to read" : ""}`}
                   >
                     {s.n_exits > 0 && Number.isFinite(s.pct_exits_distress) ? `${s.pct_exits_distress.toFixed(0)}%` : "—"}
-                    <span className="ml-1 text-xs" style={{ color: "#6b6b88" }}>({s.n_exits})</span>
+                    <span className="ml-1 text-xs" style={{ color: "var(--ink-4)" }}>({s.n_exits})</span>
                   </td>
                   <td className="px-3 py-3 text-right text-sm font-mono" style={{ color: numColor }}
                     title={s.n_distress ? `last fair value minus cost, summed over ${s.n_distress} distress exit${s.n_distress === 1 ? "" : "s"}` : "no distress exits"}>
@@ -358,7 +359,7 @@ export default function SponsorsIndexPage() {
         </div>
       </div>
 
-      <p className="text-xs mt-3" style={{ color: "#6b6b88" }}>
+      <p className="text-xs mt-3" style={{ color: "var(--ink-4)" }}>
         Credit lens: position-count weighted across every position in each BDC&apos;s latest
         book. Equity / preferred / warrants / partnership interests
         excluded from all credit metrics. The non-accrual denominator leaves out positions whose
@@ -368,7 +369,7 @@ export default function SponsorsIndexPage() {
         status is unknown, counting them all as PIK gives an upper bound; the range is shown when it is
         more than 1pp wide, otherwise it is in the hover text.
       </p>
-      <p className="text-xs mt-2" style={{ color: "#6b6b88" }}>
+      <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
         Exit columns are proxies. A loan &quot;exits&quot; when it leaves a BDC&apos;s schedule of investments;
         the filings do not say whether it was repaid, refinanced, sold or written off. A{" "}
         <span style={{ color: "#8b8ba8" }}>distress exit</span>{" "}is a loan that left in distress or restructured.
@@ -384,7 +385,7 @@ export default function SponsorsIndexPage() {
         over those distress exits — the last mark is not the sale price, so treat it as an estimate. Sponsors with
         fewer than 3 exits are greyed out.
       </p>
-      <p className="text-xs mt-2" style={{ color: "#6b6b88" }}>
+      <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
         <span style={{ color: "#8b8ba8" }}>*</span> Italicized / muted rows have fewer than {THIN_COVERAGE}{" "}attributed
         borrowers in our scope — headline metrics may reflect a single concentrated holding
         rather than a sponsor-franchise pattern. Treat as directional only.

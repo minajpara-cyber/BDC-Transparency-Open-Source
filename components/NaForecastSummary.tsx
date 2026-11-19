@@ -28,7 +28,7 @@ function Stat({ label, value, sub, color = "#fafafa" }: {
     <div>
       <div className="text-xs mb-1" style={{ color: "#8b8ba8" }}>{label}</div>
       <div className="text-xl font-bold tabular-nums" style={{ color }}>{value}</div>
-      {sub && <div className="text-xs" style={{ color: "#6b7280" }}>{sub}</div>}
+      {sub && <div className="text-xs" style={{ color: "var(--ink-4)" }}>{sub}</div>}
     </div>
   );
 }
@@ -96,7 +96,7 @@ export default function NaForecastSummary({ ticker }: { ticker: string }) {
             <Stat label="Rank for a rise ≥0.5pp" value={riseRankText(row) ?? "—"}
               sub={riseRecord ? `next quarter · ${riseRecord}` : "next quarter"} />
           </div>
-          <p className="text-xs mt-3" style={{ color: "#6b6b88" }}>
+          <p className="text-xs mt-3" style={{ color: "var(--ink-4)" }}>
             {place != null && `Ranks ${place.tiedWith.length ? "joint " : ""}#${place.rank} of ${ranked.length} BDCs with a projection${place.tiedWith.length ? ` (tied with ${place.tiedWith.join(", ")})` : ""} (#1 = most expected new non-accruals). `}
             {confidence === "lower" && lowerReason && `Lower confidence: ${lowerReason}${value == null
               ? "; this data release has no four-quarter number for it yet, and the other figures above still apply. "

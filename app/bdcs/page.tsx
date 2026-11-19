@@ -8,6 +8,7 @@ import { enrichedBDCs, BDCEnriched, naPublicationDisplay, CATALOG_NOT_PARSED } f
 import {
   CATALOG_AS_OF_LABEL, enrichedPikPublication, formatPikPublication, pikPublicationLabel,
 } from "@/lib/pikPublication";
+import { NA_RISK_BASIS, NA_RISK_COLOR, naRiskTier } from "@/lib/naRiskTier";
 
 type FilterType = "All" | "Traded" | "Non-Traded";
 
@@ -26,18 +27,21 @@ const DeltaChip = ({
   const isDown = delta < -eps;
   const good = invert ? isUp : isDown;
   const bad = invert ? isDown : isUp;
-  const color = good ? "#22c55e" : bad ? "#ef4444" : "#6b6b88";
+  const color = good ? "#22c55e" : bad ? "#ef4444" : "var(--ink-4)";
   const bg = good ? "rgba(34,197,94,0.10)" : bad ? "rgba(239,68,68,0.10)" : "rgba(107,107,136,0.10)";
   return (
     <span
       title="QoQ change vs prior quarter"
       className="px-1 py-0.5 rounded text-xs font-mono"
-      style={{ color, background: bg, border: `1px solid ${color}33` }}
+      style={{ color, background: bg, border: `1px solid color-mix(in srgb, ${color} 20%, transparent)` }}
     >
       {fmt(delta)}
     </span>
   );
 };
+
+// Right edge of the sticky ticker column, so rows scrolling under it stay legible.
+const STICKY_EDGE = "inset -1px 0 0 #1e1e2e";
 
 const SortBtn = ({ k, label, sortKey, sortDir, onSort }: {
   k: string;
@@ -51,7 +55,7 @@ const SortBtn = ({ k, label, sortKey, sortDir, onSort }: {
     style={{ color: sortKey === k ? "#a5b4fc" : "#8b8ba8" }}
     onClick={() => onSort(k)}
   >
-    {label} {sortKey === k ? (sortDir === "desc" ? "↓" : "↑") : "↕"}
+    {label}{" "}<span aria-hidden="true">{sortKey === k ? (sortDir === "desc" ? "↓" : "↑") : "↕"}</span>
   </button>
 );
 
@@ -68,6 +72,9 @@ export default function BDCsPage() {
     .map((b) => b.asOf as string)
     .sort()
     .at(-1);
+
+  // The sorted column says so to screen readers; the arrow glyph is hidden from them.
+  const ariaSort = (key: string): "ascending" | "descending" | undefined => (sortKey === key ? (sortDir === "asc" ? "ascending" : "descending") : undefined);
 
   const handleSort = (key: string) => {
     if (sortKey === key) setSortDir(sortDir === "asc" ? "desc" : "asc");
@@ -105,14 +112,15 @@ export default function BDCsPage() {
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
         <div className="relative flex-1 max-w-sm">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-4" />
           <input
             type="text"
+            aria-label="Search BDCs by name, ticker or manager"
             placeholder="Search BDC name, ticker, manager..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-lg text-sm border outline-none"
-            style={{ background: "#111118", borderColor: "#2d2d45", color: "#d1d5db" }}
+            className="w-full pl-9 pr-4 py-2 rounded-lg text-sm border"
+            style={{ background: "#111118", borderColor: "var(--control-border)", color: "#d1d5db" }}
           />
         </div>
         <div className="flex gap-2">
@@ -120,6 +128,7 @@ export default function BDCsPage() {
             <button
               key={t}
               onClick={() => setTypeFilter(t)}
+              aria-pressed={typeFilter === t}
               className="px-3 py-2 rounded-lg text-sm font-medium border transition-all"
               style={{
                 background: typeFilter === t ? "rgba(99,102,241,0.15)" : "#111118",
@@ -160,43 +169,74 @@ export default function BDCsPage() {
         </div>
       </div>
 
+      <p className="text-xs mb-2" style={{ color: "#8b8ba8" }}>
+        {NA_RISK_BASIS}, the same rule on every BDC page. A dashed badge marked &ldquo;est.&rdquo; rests on a catalog
+        estimate, not on a filing.
+      </p>
+
       {/* Table */}
       <div className="rounded-xl border overflow-hidden" style={{ borderColor: "#1e1e2e" }}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead style={{ background: "#0f0f16", borderBottom: "1px solid #1e1e2e" }}>
               <tr>
-                <th className="px-4 py-3 text-left"><SortBtn sortKey={sortKey} sortDir={sortDir} onSort={handleSort} k="ticker" label="Ticker" /></th>
-                <th className="px-4 py-3 text-left"><SortBtn sortKey={sortKey} sortDir={sortDir} onSort={handleSort} k="name" label="BDC Name" /></th>
-                <th className="px-4 py-3 text-left"><SortBtn sortKey={sortKey} sortDir={sortDir} onSort={handleSort} k="manager" label="Manager" /></th>
-                <th className="px-4 py-3 text-left"><SortBtn sortKey={sortKey} sortDir={sortDir} onSort={handleSort} k="type" label="Type" /></th>
-                <th className="px-4 py-3 text-right"><SortBtn sortKey={sortKey} sortDir={sortDir} onSort={handleSort} k="portfolioFairValue" label="FV ($B)" /></th>
-                <th className="px-4 py-3 text-right"><SortBtn sortKey={sortKey} sortDir={sortDir} onSort={handleSort} k="nonAccrualRate" label="Non-Accrual" /></th>
-                <th className="px-4 py-3 text-right"><SortBtn sortKey={sortKey} sortDir={sortDir} onSort={handleSort} k="pikRate" label="PIK range" /></th>
-                <th className="px-4 py-3 text-right"><SortBtn sortKey={sortKey} sortDir={sortDir} onSort={handleSort} k="portfolioCompanies" label="Companies" /></th>
+                <th className="px-4 py-3 text-left sticky left-0 z-10" style={{ background: "#0f0f16", boxShadow: STICKY_EDGE }} aria-sort={ariaSort("ticker")}><SortBtn sortKey={sortKey} sortDir={sortDir} onSort={handleSort} k="ticker" label="Ticker" /></th>
+                <th className="px-4 py-3 text-right" aria-sort={ariaSort("nonAccrualRate")}><SortBtn sortKey={sortKey} sortDir={sortDir} onSort={handleSort} k="nonAccrualRate" label="Non-Accrual" /></th>
+                <th className="px-4 py-3 text-center whitespace-nowrap" title={NA_RISK_BASIS} style={{ color: "#8b8ba8", fontSize: "0.7rem", fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase" }}>Risk tier</th>
                 <th className="px-4 py-3 text-right" style={{ color: "#8b8ba8", fontSize: "0.7rem", fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase" }}>As of</th>
-                <th className="px-4 py-3 text-center" style={{ color: "#8b8ba8", fontSize: "0.7rem", fontWeight: 600, letterSpacing: "0.05em", textTransform: "uppercase" }}>Risk</th>
+                <th className="px-4 py-3 text-left" aria-sort={ariaSort("name")}><SortBtn sortKey={sortKey} sortDir={sortDir} onSort={handleSort} k="name" label="BDC Name" /></th>
+                <th className="px-4 py-3 text-left" aria-sort={ariaSort("manager")}><SortBtn sortKey={sortKey} sortDir={sortDir} onSort={handleSort} k="manager" label="Manager" /></th>
+                <th className="px-4 py-3 text-left" aria-sort={ariaSort("type")}><SortBtn sortKey={sortKey} sortDir={sortDir} onSort={handleSort} k="type" label="Type" /></th>
+                <th className="px-4 py-3 text-right" aria-sort={ariaSort("portfolioFairValue")}><SortBtn sortKey={sortKey} sortDir={sortDir} onSort={handleSort} k="portfolioFairValue" label="FV ($B)" /></th>
+                <th className="px-4 py-3 text-right" aria-sort={ariaSort("pikRate")}><SortBtn sortKey={sortKey} sortDir={sortDir} onSort={handleSort} k="pikRate" label="PIK range" /></th>
+                <th className="px-4 py-3 text-right" aria-sort={ariaSort("portfolioCompanies")}><SortBtn sortKey={sortKey} sortDir={sortDir} onSort={handleSort} k="portfolioCompanies" label="Companies" /></th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((bdc, i) => {
-                const risk = bdc.nonAccrualRate == null ? "Unknown" : bdc.nonAccrualRate >= 4 ? "Critical" : bdc.nonAccrualRate >= 2 ? "High" : bdc.nonAccrualRate >= 1 ? "Medium" : "Low";
-                const naColor = bdc.nonAccrualRate == null ? "#8b8ba8" : bdc.nonAccrualRate >= 4 ? "#ef4444" : bdc.nonAccrualRate >= 2 ? "#f97316" : bdc.nonAccrualRate >= 1 ? "#eab308" : "#22c55e";
+                const risk = naRiskTier(bdc.nonAccrualRate);
+                const naColor = NA_RISK_COLOR[risk];
+                const riskIsEstimate = !!bdc.catalogEstimate && risk !== "Unknown";
                 const pik = enrichedPikPublication(bdc);
                 const pikRisk = pik.upper ?? pik.lower;
                 const pikColor = pikRisk == null ? "#8b8ba8" : pikRisk >= 12 ? "#ef4444" : pikRisk >= 9 ? "#f97316" : pikRisk >= 6 ? "#eab308" : "#22c55e";
+                const rowBg = i % 2 === 0 ? "#111118" : "#0f0f16";
                 return (
                   <tr
                     key={bdc.ticker}
                     className="border-t"
-                    style={{ borderColor: "#1a1a28", background: i % 2 === 0 ? "#111118" : "#0f0f16" }}
+                    style={{ borderColor: "#1a1a28", background: rowBg }}
                   >
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3 sticky left-0 z-10" style={{ background: rowBg, boxShadow: STICKY_EDGE }}>
                       <Link href={`/bdcs/${bdc.slug}`}>
                         <span className="px-2 py-0.5 rounded text-xs font-mono font-bold hover:opacity-80 cursor-pointer" style={{ background: "rgba(99,102,241,0.12)", color: "#a5b4fc", border: "1px solid rgba(99,102,241,0.2)" }}>
                           {bdc.ticker}
                         </span>
                       </Link>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <span className="text-sm font-semibold" style={{ color: naColor }}>
+                          {bdc.nonAccrualRate == null ? "Unknown" : `${bdc.nonAccrualRate.toFixed(2)}%`}
+                        </span>
+                        <DeltaChip delta={bdc.delta_na_pct} fmt={(v) => `${v >= 0 ? "+" : ""}${v.toFixed(2)}pp`} />
+                      </div>
+                      <span className="block text-[10px] mt-1" style={{ color: "#8b8ba8" }}
+                        title={naPublicationDisplay(bdc).description}
+                        data-na-publication-status={bdc.na_publication_status ?? "unspecified"}>
+                        {naPublicationDisplay(bdc).label}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-center"
+                      title={riskIsEstimate
+                        ? `Estimate: based on the catalog non-accrual figure (${CATALOG_AS_OF_LABEL}), not read from a filing. ${NA_RISK_BASIS}.`
+                        : `${NA_RISK_BASIS}.`}>
+                      <AlertBadge severity={risk} label estimate={riskIsEstimate} />
+                    </td>
+                    <td className="px-4 py-3 text-right text-xs whitespace-nowrap" style={{ color: bdc.asOf ? "#a5b4fc" : "var(--ink-4)" }}>
+                      {bdc.asOf ?? <span style={{ color: "var(--ink-4)" }} title="Hand-compiled catalog figures, not parsed from filings">
+                        catalog · {CATALOG_AS_OF_LABEL}
+                      </span>}
                     </td>
                     <td className="px-4 py-3">
                       <Link href={`/bdcs/${bdc.slug}`} className="text-sm font-medium hover:text-indigo-400 transition-colors text-white">
@@ -221,19 +261,6 @@ export default function BDCsPage() {
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-1.5">
-                        <span className="text-sm font-semibold" style={{ color: naColor }}>
-                          {bdc.nonAccrualRate == null ? "Unknown" : `${bdc.nonAccrualRate.toFixed(2)}%`}
-                        </span>
-                        <DeltaChip delta={bdc.delta_na_pct} fmt={(v) => `${v >= 0 ? "+" : ""}${v.toFixed(2)}pp`} />
-                      </div>
-                      <span className="block text-[10px] mt-1" style={{ color: "#8b8ba8" }}
-                        title={naPublicationDisplay(bdc).description}
-                        data-na-publication-status={bdc.na_publication_status ?? "unspecified"}>
-                        {naPublicationDisplay(bdc).label}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
                         <span className="text-sm font-semibold" style={{ color: pikColor }}>
                           {formatPikPublication(pik)}
                         </span>
@@ -250,19 +277,7 @@ export default function BDCsPage() {
                         : "Hand-entered catalog figure, not parsed from filings"}>
                       {bdc.portfolioCompanies.toLocaleString()}
                       {!bdc.companiesParsed && (
-                        <span className="block text-[10px] mt-0.5" style={{ color: "#6b6b88" }}>{CATALOG_NOT_PARSED}</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-right text-xs" style={{ color: bdc.asOf ? "#a5b4fc" : "#6b6b88" }}>
-                      {bdc.asOf ?? <span style={{ color: "#6b6b88" }} title="Hand-compiled catalog figures, not parsed from filings">
-                        catalog · {CATALOG_AS_OF_LABEL}
-                      </span>}
-                    </td>
-                    <td className="px-4 py-3 text-center"
-                      title={bdc.catalogEstimate ? "Based on the catalog estimate of non-accruals" : undefined}>
-                      <AlertBadge severity={risk} label />
-                      {bdc.catalogEstimate && risk !== "Unknown" && (
-                        <span className="block text-[10px] mt-1" style={{ color: "#6b6b88" }}>estimate</span>
+                        <span className="block text-[10px] mt-0.5" style={{ color: "var(--ink-4)" }}>{CATALOG_NOT_PARSED}</span>
                       )}
                     </td>
                   </tr>
@@ -273,10 +288,10 @@ export default function BDCsPage() {
         </div>
       </div>
 
-      <p className="text-xs mt-4" style={{ color: "#6b6b88" }}>
-        Data sourced from SEC Schedule of Investments filings and public BDC disclosures. Software exposure estimates based on BDC-reported industry classifications.
+      <p className="text-xs mt-4" style={{ color: "var(--ink-4)" }}>
+        Data sourced from SEC Schedule of Investments filings and public BDC disclosures.
         Rows dated &ldquo;catalog&rdquo; are hand-compiled figures ({CATALOG_AS_OF_LABEL}), not read from each filing — treat their
-        fair value, non-accrual, PIK and risk badge as approximate.
+        fair value, non-accrual, PIK and risk tier as approximate.
       </p>
     </div>
   );

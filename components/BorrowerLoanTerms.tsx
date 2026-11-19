@@ -178,12 +178,12 @@ export default function BorrowerLoanTerms({ rows }: { rows: Loan[] }) {
                   <td className="px-3 py-2.5 align-top whitespace-nowrap" title={datedTip || undefined}>
                     <div style={{ color: "#d1d5db" }}>{monthLabel(r.orig)}</div>
                     {r.orig_src && (
-                      <div className="text-xs" style={{ color: r.orig_conf === "LOW" ? "#6b6b88" : "#8b8ba8" }}>
+                      <div className="text-xs" style={{ color: r.orig_conf === "LOW" ? "var(--ink-4)" : "#8b8ba8" }}>
                         {ORIG_SRC[r.orig_src] ?? r.orig_src}
                       </div>
                     )}
                     {inBook && (
-                      <div className="text-xs" style={{ color: "#6b6b88" }}
+                      <div className="text-xs" style={{ color: "var(--ink-4)" }}
                            title={r.first_q_open ? "This BDC's first schedule on file: the loan may be older" : undefined}>
                         in book {r.first_q_open ? "since ≤ " : "since "}{qLabel(inBook)}
                       </div>
@@ -201,24 +201,24 @@ export default function BorrowerLoanTerms({ rows }: { rows: Loan[] }) {
                   </td>
                   <td className="px-3 py-2.5 align-top text-xs" style={{ minWidth: 210, color: "#d1d5db" }}>
                     {!since ? (
-                      <span style={{ color: "#6b6b88" }}>—</span>
+                      <span style={{ color: "var(--ink-4)" }}>—</span>
                     ) : shown.length === 0 ? (
-                      <span style={{ color: "#6b6b88" }}>None since {qLabel(since)}</span>
+                      <span style={{ color: "var(--ink-4)" }}>None since {qLabel(since)}</span>
                     ) : (
                       <>
                         {shown.map((e, k) => (
                           <div key={k}>
-                            {eventText(e, inBook)}<span style={{ color: "#6b6b88" }}> · {qLabel(e.q)}</span>
+                            {eventText(e, inBook)}<span style={{ color: "var(--ink-4)" }}> · {qLabel(e.q)}</span>
                           </div>
                         ))}
                         {hidden.length > 0 && (
-                          <div style={{ color: "#6b6b88" }}
+                          <div style={{ color: "var(--ink-4)" }}
                                title={hidden.map((e) => `${eventText(e, inBook)} · ${qLabel(e.q)}`).join("\n")}>
                             +{hidden.length}{" "}earlier
                           </div>
                         )}
                         {inBook && since > inBook && (
-                          <div style={{ color: "#6b6b88" }}
+                          <div style={{ color: "var(--ink-4)" }}
                                title="This line of the schedule starts later than the loan: changes before it are not followed">
                             changes since {qLabel(since)}
                           </div>

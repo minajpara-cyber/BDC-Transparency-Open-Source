@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { portfolioCompanies } from "@/data/companies";
 import { borrowers } from "@/data/borrowers_index";
+import { borrowerDisplayName } from "@/lib/borrowerPages";
+import { borrowerTitle, routeMetadata } from "@/lib/routes";
 
 // The 15 legacy /companies/<slug> pages showed hand-entered holders, marks and
 // non-accrual statuses (data/companies.ts, typed in 2026-03) as if they came
@@ -26,6 +29,13 @@ function borrowerSlugFor(slug: string): string | null {
   if (longer.length) return longer[0];
   const shorter = known.filter((s) => slug.startsWith(`${s}-`)).sort((a, b) => b.length - a.length);
   return shorter[0] ?? null;
+}
+
+// A redirect, so no one sees this title; it names the page the link goes to.
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const target = borrowers.find((b) => b.slug === borrowerSlugFor(slug));
+  return target ? { title: borrowerTitle(borrowerDisplayName(target)) } : routeMetadata("/borrowers");
 }
 
 export default async function LegacyCompanyRedirect({ params }: PageProps) {

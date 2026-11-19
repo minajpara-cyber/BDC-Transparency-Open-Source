@@ -1,6 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+// Loan list behind a heatmap cell, in a Radix dialog: focus moves into it and
+// stays there, Escape or a click outside closes it, the page behind does not
+// scroll, and focus returns to the cell that opened it.
+import type { RefObject } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import * as stressed from "@/data/stressed_positions";
 import type { StressedPosition } from "@/data/stressed_positions";
@@ -34,6 +38,8 @@ interface Props {
   period_end: string | null;
   flagKey: FlagKey;
   metricLabel: string;
+  // Element to focus when the dialog closes (the cell that opened it).
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }
 
 const COLS: { key: keyof StressedPosition | "_calc_mark"; label: string; align?: "left" | "right" }[] = [
@@ -48,19 +54,39 @@ const COLS: { key: keyof StressedPosition | "_calc_mark"; label: string; align?:
 ];
 
 export default function LoanDetailsModal({
-  open, onClose, ticker, period_end, flagKey, metricLabel,
+  open, onClose, ticker, period_end, flagKey, metricLabel, returnFocusRef,
 }: Props) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  return (
+    <Dialog.Root open={open && !!ticker && !!period_end} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <Dialog.Portal>
+        <Dialog.Overlay
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4"
+          style={{ background: "rgba(0,0,0,0.7)" }}
+        >
+          <Dialog.Content
+            className="rounded-xl border w-full flex flex-col outline-none"
+            style={{ background: "#111118", borderColor: "#1e1e2e", maxWidth: 1100, maxHeight: "85vh" }}
+            onCloseAutoFocus={(e) => {
+              const el = returnFocusRef?.current;
+              if (el?.isConnected) {
+                e.preventDefault();
+                el.focus();
+              }
+            }}
+          >
+            {ticker && period_end && (
+              <LoanDetailsBody ticker={ticker} period_end={period_end} flagKey={flagKey} metricLabel={metricLabel} />
+            )}
+          </Dialog.Content>
+        </Dialog.Overlay>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
 
-  if (!open || !ticker || !period_end) return null;
-
+function LoanDetailsBody({
+  ticker, period_end, flagKey, metricLabel,
+}: { ticker: string; period_end: string; flagKey: FlagKey; metricLabel: string }) {
   const flagged = stressedPositions
     .filter((p) => p.ticker === ticker && p.period_end === period_end && p[flagKey] === 1)
     .sort((a, b) => b.cost_m - a.cost_m);
@@ -91,52 +117,26 @@ export default function LoanDetailsModal({
     m === null ? "—" : `${(m * 100).toFixed(1)}¢`;
 
   return (
-    <div
-      onClick={onClose}
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 50,
-        background: "rgba(0,0,0,0.7)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 16,
-      }}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="rounded-xl border"
-        style={{
-          background: "#111118",
-          borderColor: "#1e1e2e",
-          maxWidth: 1100,
-          width: "100%",
-          maxHeight: "85vh",
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
+    <>
         <div
-          className="px-5 py-4 border-b flex items-center justify-between"
+          className="px-5 py-4 border-b flex items-center justify-between gap-3"
           style={{ borderColor: "#1e1e2e" }}
         >
           <div>
-            <h3 className="font-semibold text-white text-sm">
+            <Dialog.Title className="font-semibold text-white text-sm">
               {ticker} · {period_end} — {metricLabel}
-            </h3>
-            <p className="text-xs mt-0.5" style={{ color: "#8b8ba8" }}>
+            </Dialog.Title>
+            <Dialog.Description className="text-xs mt-0.5" style={{ color: "#8b8ba8" }}>
               {summary}{" "}Click outside or press Esc to close.
-            </p>
+            </Dialog.Description>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1 rounded hover:bg-white/10 transition-colors"
+          <Dialog.Close
+            className="p-1 rounded hover:bg-white/10 transition-colors focus-visible:outline-2 focus-visible:outline-indigo-300"
             style={{ color: "#8b8ba8" }}
             aria-label="Close"
           >
-            <X size={18} />
-          </button>
+            <X size={18} aria-hidden />
+          </Dialog.Close>
         </div>
         <div className="overflow-auto" style={{ flex: 1 }}>
           <table className="w-full text-xs">
@@ -179,7 +179,7 @@ export default function LoanDetailsModal({
                   <td className="px-3 py-2" style={{ color: "#9ca3af" }}>
                     {r.investment_type ?? "—"}
                     {(r as StressedPosition & { instrument?: string }).instrument === "equity" && (
-                      <span className="ml-1 text-[10px]" style={{ color: "#6b6b88" }}>(equity)</span>
+                      <span className="ml-1 text-[10px]" style={{ color: "var(--ink-4)" }}>(equity)</span>
                     )}
                   </td>
                   <td className="px-3 py-2" style={{ color: "#9ca3af" }}>
@@ -196,7 +196,7 @@ export default function LoanDetailsModal({
                     style={{
                       color:
                         r.mark_at_par === null
-                          ? "#6b6b88"
+                          ? "var(--ink-4)"
                           : r.mark_at_par < 0.8
                           ? "#fca5a5"
                           : r.mark_at_par < 0.9
@@ -218,7 +218,7 @@ export default function LoanDetailsModal({
               ))}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={COLS.length} className="px-3 py-8 text-center" style={{ color: "#6b6b88" }}>
+                  <td colSpan={COLS.length} className="px-3 py-8 text-center" style={{ color: "var(--ink-4)" }}>
                     No flagged positions listed for this cell.
                     <br />
                     <span className="text-[10px]">
@@ -232,7 +232,6 @@ export default function LoanDetailsModal({
             </tbody>
           </table>
         </div>
-      </div>
-    </div>
+    </>
   );
 }

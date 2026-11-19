@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import CreditNav from "@/components/CreditNav";
 import VintageChart, { VintageSeries } from "@/components/VintageChart";
@@ -10,12 +10,45 @@ import VintageExposureTable, { VintageDatingCoverageTable } from "@/components/V
 import dynamic from "next/dynamic";
 import { fullySeasonedRow, estimatedShare, MOSTLY_ESTIMATED_PCT, MIN_HC_COST_PCT, thinVintageRange } from "@/lib/vintage";
 
-// The disclosed-dates-only tab carries its own ~4MB dataset; load it only
-// when the tab is opened so the main view stays light.
-const VintageDisclosedView = dynamic(() => import("@/components/VintageDisclosedView"), {
+// The disclosed-dates-only tab carries its own ~4MB dataset (about 450 KB
+// gzipped), so it is not part of the page's first load. Once the page is idle,
+// or when a reader points at or focuses the tab, it starts downloading, so the
+// tab usually opens without a wait; a skeleton holds its place until it does.
+const loadDisclosedView = () => import("@/components/VintageDisclosedView");
+const VintageDisclosedView = dynamic(loadDisclosedView, {
   ssr: false,
-  loading: () => <p className="text-sm text-gray-400">Loading the disclosed-dates-only view…</p>,
+  loading: () => <DisclosedViewSkeleton />,
 });
+// A failed prefetch is harmless: opening the tab requests the code again.
+const prefetchDisclosedView = () => { loadDisclosedView().catch(() => {}); };
+
+// Placeholder in the disclosed view's shape: intro, four filters, three
+// figures, the chart.
+function DisclosedViewSkeleton() {
+  const block = { background: "#16161f", borderColor: "#1e1e2e" };
+  return (
+    <div role="status" aria-busy="true">
+      <p className="text-sm text-gray-400">Loading the disclosed-dates-only view…</p>
+      <div className="animate-pulse motion-reduce:animate-none" aria-hidden>
+        <div className="rounded-xl border h-16 mt-4" style={block} />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
+          {[0, 1, 2, 3].map((i) => <div key={i} className="rounded h-12" style={{ background: "#16161f" }} />)}
+        </div>
+        <div className="grid sm:grid-cols-3 gap-3 mb-6">
+          {[0, 1, 2].map((i) => <div key={i} className="rounded-xl border h-20" style={block} />)}
+        </div>
+        <div className="rounded-xl border" style={{ ...block, height: 420 }} />
+      </div>
+    </div>
+  );
+}
+
+// On a data-saver or 2G connection the idle download is skipped; pointing at
+// or focusing the tab still starts it.
+function shouldPrefetchOnIdle(): boolean {
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  return !conn?.saveData && !/2g$/.test(conn?.effectiveType ?? "");
+}
 
 type Metric = "pct_ever_default" | "pct_ever_modified" | "pct_ever_na" | "pct_ever_b80" | "pct_b90_alive";
 
@@ -285,6 +318,15 @@ const panel = { background: "#111118", borderColor: "#1e1e2e" };
 
 export default function VintagePage() {
   const [view, setView] = useState<"main" | "disclosed">("main");
+  useEffect(() => {
+    if (!shouldPrefetchOnIdle()) return;
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(prefetchDisclosedView, { timeout: 5000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = window.setTimeout(prefetchDisclosedView, 3000);
+    return () => window.clearTimeout(t);
+  }, []);
   const [includePartial, setIncludePartial] = useState(false);
   // Default ON: estimated (LOW-tier) dates should not drive the headline.
   const [hcOnly, setHcOnly] = useState(true);
@@ -351,11 +393,11 @@ export default function VintagePage() {
   };
 
   const renderCell = (cell: MatrixCell | undefined): React.ReactElement => {
-    if (!cell) return <td className="px-3 py-2.5 text-center text-xs" style={{ color: "#444" }}>—</td>;
+    if (!cell) return <td className="px-3 py-2.5 text-center text-xs" style={{ color: "var(--ink-4)" }}>—</td>;
     const isAbs = matrixView === "absolute";
     const value = isAbs ? cell.bdcVal : cell.delta;
     const mostlyEstimated = cell.estimated_pct > ESTIMATED_GREY_PCT;
-    const { bg, fg } = mostlyEstimated ? { bg: "transparent", fg: "#6b6b88" } : isAbs ? absLevelColor(cell.bdcVal, matrixMetric) : relDeltaColor(cell.delta);
+    const { bg, fg } = mostlyEstimated ? { bg: "transparent", fg: "var(--ink-4)" } : isAbs ? absLevelColor(cell.bdcVal, matrixMetric) : relDeltaColor(cell.delta);
     const displayed = isAbs ? `${value.toFixed(2)}%` : `${value > 0 ? "+" : ""}${value.toFixed(2)}pp`;
     return (
       <td className="px-3 py-2.5 text-center font-semibold tabular-nums"
@@ -404,6 +446,8 @@ export default function VintagePage() {
           { id: "disclosed" as const, label: "Disclosed dates only" },
         ]).map((t) => (
           <button key={t.id} role="tab" aria-selected={view === t.id} onClick={() => setView(t.id)}
+                  onPointerEnter={t.id === "disclosed" ? prefetchDisclosedView : undefined}
+                  onFocus={t.id === "disclosed" ? prefetchDisclosedView : undefined}
                   className="px-3 py-1.5 text-sm font-medium -mb-px border-b-2 transition-colors"
                   style={{ color: view === t.id ? "#a5b4fc" : "#9ca3af", borderColor: view === t.id ? "#6366f1" : "transparent" }}>
             {t.label}
@@ -458,14 +502,14 @@ export default function VintagePage() {
       <div className="flex flex-wrap items-center gap-4 mb-6">
         <label className="flex items-center gap-2 text-xs cursor-pointer select-none" style={{ color: "#9ca3af" }}>
           <input type="checkbox" checked={hcOnly} onChange={(e) => setHcOnly(e.target.checked)} className="cursor-pointer" />
-          <span>High-confidence dates only <span style={{ color: "#6b6b88" }}>(HIGH+MED tier: dates that stay stable across quarters and holders, corrected own dates, re-dated defaulted paper, and first sightings with five or more years left to maturity; default on. A high-confidence figure needs at least 15 such loans carrying at least {MIN_HC_COST_PCT}% of the counted cost, and appears only where the all-dated figure does; an age that fails this is blank and the curve goes on after it, unless a new event falls on that age. A re-dated defaulted piece whose credit&apos;s default only a LOW-dated loan counts stays in these curves, though it is out of the all-dated ones: see Mergers below)</span></span>
+          <span>High-confidence dates only <span style={{ color: "var(--ink-4)" }}>(HIGH+MED tier: dates that stay stable across quarters and holders, corrected own dates, re-dated defaulted paper, and first sightings with five or more years left to maturity; default on. A high-confidence figure needs at least 15 such loans carrying at least {MIN_HC_COST_PCT}% of the counted cost, and appears only where the all-dated figure does; an age that fails this is blank and the curve goes on after it, unless a new event falls on that age. A re-dated defaulted piece whose credit&apos;s default only a LOW-dated loan counts stays in these curves, though it is out of the all-dated ones: see Mergers below)</span></span>
         </label>
         <label className="flex items-center gap-2 text-xs cursor-pointer select-none" style={{ color: "#9ca3af" }}>
           <input type="checkbox" checked={l1Only} onChange={(e) => setL1Only(e.target.checked)} className="cursor-pointer" />
-          <span>First-lien only <span style={{ color: "#6b6b88" }}>(loans labelled first lien, one stop, unitranche, senior secured, senior loan or first out — the Raymond James-comparable universe; applies to the default metric and overrides the high-confidence filter for it. A first-lien figure needs at least 10 first-lien loans and appears only where the all-dated figure does. MAIN&apos;s &ldquo;secured debt&rdquo; does not state its lien and is left out)</span></span>
+          <span>First-lien only <span style={{ color: "var(--ink-4)" }}>(loans labelled first lien, one stop, unitranche, senior secured, senior loan or first out — the Raymond James-comparable universe; applies to the default metric and overrides the high-confidence filter for it. A first-lien figure needs at least 10 first-lien loans and appears only where the all-dated figure does. MAIN&apos;s &ldquo;secured debt&rdquo; does not state its lien and is left out)</span></span>
         </label>
         {l1Only && l1Share.length > 0 && (
-          <div className="w-full text-[11px] leading-relaxed" style={{ color: "#6b6b88" }} data-l1-share>
+          <div className="w-full text-[11px] leading-relaxed" style={{ color: "var(--ink-4)" }} data-l1-share>
             First-lien share of dated cohort cost:{" "}
             {l1Share.map((x, i) => (
               <span key={x.ticker}>{i > 0 ? " · " : ""}<span style={{ color: x.pct < 50 ? "#eab308" : "#9ca3af" }}>{x.ticker === "industry" ? "Industry" : x.ticker} {x.pct.toFixed(0)}%</span></span>
@@ -474,7 +518,7 @@ export default function VintagePage() {
         )}
         <label className="flex items-center gap-2 text-xs cursor-pointer select-none" style={{ color: "#9ca3af" }}>
           <input type="checkbox" checked={includePartial} onChange={(e) => setIncludePartial(e.target.checked)} className="cursor-pointer" />
-          <span>Include thin-coverage early vintages <span style={{ color: "#6b6b88" }}>(vintages when fewer than 60% of BDCs were yet in our data, so their cohorts over-weight survivors: {thinRange ?? "none at present"})</span></span>
+          <span>Include thin-coverage early vintages <span style={{ color: "var(--ink-4)" }}>(vintages when fewer than 60% of BDCs were yet in our data, so their cohorts over-weight survivors: {thinRange ?? "none at present"})</span></span>
         </label>
       </div>
 
@@ -487,7 +531,7 @@ export default function VintagePage() {
             <h2 className="font-semibold text-white mb-1">{meta.label}</h2>
             <p className="text-xs mb-1" style={{ color: "#8b8ba8" }}>{meta.sub}</p>
             {(m === "pct_ever_default" || m === "pct_ever_modified") && (
-              <p className="text-xs mb-3" style={{ color: "#6b6b88" }}>Basis: {m === "pct_ever_default" ? basisLabel : hcOnly ? "high-confidence dates only" : "all dated loans"}.</p>
+              <p className="text-xs mb-3" style={{ color: "var(--ink-4)" }}>Basis: {m === "pct_ever_default" ? basisLabel : hcOnly ? "high-confidence dates only" : "all dated loans"}.</p>
             )}
             {/* The panel title names the measure; the axis only says the unit (a
                 long title rotated on the axis was clipped). */}
@@ -541,14 +585,14 @@ export default function VintagePage() {
                     <td className="px-4 py-2.5 text-sm" style={{ color: "#9ca3af" }}>{r.n_exited.toLocaleString()}</td>
                     <td className="px-4 py-2.5 text-sm tabular-nums" style={{ color: "#9ca3af" }}
                         title={r.pct_exited_cost != null ? `${r.pct_exited_cost.toFixed(0)}% of the vintage's entry cost` : undefined}>{r.pct_exited.toFixed(0)}%</td>
-                    <td className="px-4 py-2.5 text-sm" style={{ color: small ? "#6b6b88" : "#fdba74" }}>{r.n_distress}{small ? " (small sample)" : ""}</td>
+                    <td className="px-4 py-2.5 text-sm" style={{ color: small ? "var(--ink-4)" : "#fdba74" }}>{r.n_distress}{small ? " (small sample)" : ""}</td>
                     <td className="px-4 py-2.5 text-sm tabular-nums" style={{ color: r.pct_distress >= 10 ? "#ef4444" : r.pct_distress >= 5 ? "#f97316" : "#22c55e" }}
                         title={r.pct_distress_cost != null ? `${r.pct_distress_cost.toFixed(1)}% of the vintage's entry cost` : undefined}>{r.pct_distress.toFixed(1)}%</td>
                     <td className="px-4 py-2.5 text-sm font-mono tabular-nums" style={{ color: "#d1d5db" }}>{r.distress_cost_b.toFixed(2)}</td>
                     <td className="px-4 py-2.5 text-sm font-mono tabular-nums" style={{ color: r.mark_loss_b < 0 ? "#fca5a5" : "#86efac" }}>{r.mark_loss_b.toFixed(2)}</td>
-                    <td className="px-4 py-2.5 text-sm font-semibold tabular-nums" style={{ color: small ? "#6b6b88" : (r.mark_loss_pct ?? 0) >= 30 ? "#ef4444" : (r.mark_loss_pct ?? 0) >= 15 ? "#f97316" : "#9ca3af" }}>
+                    <td className="px-4 py-2.5 text-sm font-semibold tabular-nums" style={{ color: small ? "var(--ink-4)" : (r.mark_loss_pct ?? 0) >= 30 ? "#ef4444" : (r.mark_loss_pct ?? 0) >= 15 ? "#f97316" : "#9ca3af" }}>
                       {r.mark_loss_pct == null ? "—" : `${r.mark_loss_pct.toFixed(1)}%`}
-                      {r.mark_loss_pct === 0 && r.mark_loss_b >= 0 && <span className="ml-1 text-[10px] font-normal" style={{ color: "#6b6b88" }}>(marked at or above cost)</span>}
+                      {r.mark_loss_pct === 0 && r.mark_loss_b >= 0 && <span className="ml-1 text-[10px] font-normal" style={{ color: "var(--ink-4)" }}>(marked at or above cost)</span>}
                     </td>
                   </tr>
                 );
@@ -556,7 +600,7 @@ export default function VintagePage() {
             </tbody>
           </table>
         </div>
-        <div className="px-5 py-3 text-xs border-t" style={{ borderColor: "#1e1e2e", color: "#6b6b88" }}>
+        <div className="px-5 py-3 text-xs border-t" style={{ borderColor: "#1e1e2e", color: "var(--ink-4)" }}>
           Vintages with fewer than 10 distress loans are greyed and get no loss proxy (&mdash;): one or two loans would drive it.
         </div>
       </div>
@@ -590,11 +634,11 @@ export default function VintagePage() {
               {tableRows.map(({ row: r, tail }, i) => {
                 const defValue = r[defaultMetricKey] as number | null;
                 const modValue = hcOnly ? r.pct_ever_modified_hc : r.pct_ever_modified;
-                const defColor = defValue == null ? "#444" : defValue >= 8 ? "#dc2626" : defValue >= 4 ? "#f97316" : "#22c55e";
-                const modColor = modValue == null ? "#444" : modValue >= 12 ? "#a855f7" : modValue >= 6 ? "#c084fc" : "#9ca3af";
-                const naColor = r.pct_ever_na == null ? "#444" : r.pct_ever_na >= 3 ? "#ef4444" : r.pct_ever_na >= 1 ? "#f97316" : "#22c55e";
-                const b80Color = r.pct_ever_b80 == null ? "#444" : r.pct_ever_b80 >= 5 ? "#ef4444" : r.pct_ever_b80 >= 2 ? "#f97316" : "#22c55e";
-                const b90Color = r.pct_b90_alive == null ? "#444" : r.pct_b90_alive >= 10 ? "#ef4444" : r.pct_b90_alive >= 5 ? "#f97316" : "#22c55e";
+                const defColor = defValue == null ? "var(--ink-4)" : defValue >= 8 ? "var(--danger)" : defValue >= 4 ? "#f97316" : "#22c55e";
+                const modColor = modValue == null ? "var(--ink-4)" : modValue >= 12 ? "#a855f7" : modValue >= 6 ? "#c084fc" : "#9ca3af";
+                const naColor = r.pct_ever_na == null ? "var(--ink-4)" : r.pct_ever_na >= 3 ? "#ef4444" : r.pct_ever_na >= 1 ? "#f97316" : "#22c55e";
+                const b80Color = r.pct_ever_b80 == null ? "var(--ink-4)" : r.pct_ever_b80 >= 5 ? "#ef4444" : r.pct_ever_b80 >= 2 ? "#f97316" : "#22c55e";
+                const b90Color = r.pct_b90_alive == null ? "var(--ink-4)" : r.pct_b90_alive >= 10 ? "#ef4444" : r.pct_b90_alive >= 5 ? "#f97316" : "#22c55e";
                 const discPct = pctOf(r.cohort_high_conf_b ?? 0, r.cohort_entry_cost_b);
                 const discColor = discPct >= 75 ? "#22c55e" : discPct >= 50 ? "#eab308" : "#ef4444";
                 const altDef = (l1Only || hcOnly) ? r.pct_ever_default : r.pct_ever_default_hc;
@@ -616,12 +660,12 @@ export default function VintagePage() {
                     <td className="px-4 py-3 text-sm" style={{ color: "#9ca3af" }}>{r.n_loans_cohort.toLocaleString()}</td>
                     <td className="px-4 py-3 text-sm" style={{ color: "#9ca3af" }} title={`HIGH (stable disclosed or peer date, ≤90d drift and spread on the tranche): ${r.n_loans_hi_tier}\nMED (≤12mo drift, a corrected own date, defaulted paper dated from its holder's first loan to the borrower (an estimate kept MED), or a first sighting with 5+ years left): ${r.n_loans_med_tier}\nLOW (other estimates, a date that drifted more, or a first sighting with little life left): ${r.n_loans_low_tier}`}>
                       {r.n_loans_high_conf.toLocaleString()}
-                      <span className="ml-1 text-xs" style={{ color: "#6b6b88" }}>({Math.round(pctOf(r.n_loans_high_conf, r.n_loans_cohort))}%)</span>
+                      <span className="ml-1 text-xs" style={{ color: "var(--ink-4)" }}>({Math.round(pctOf(r.n_loans_high_conf, r.n_loans_cohort))}%)</span>
                     </td>
                     <td className="px-4 py-3 text-sm font-semibold" style={{ color: discColor }} title="Share of cohort $ with a HIGH or MED confidence date. Low = this vintage rests mostly on estimated dates, on disclosed dates that drifted between quarters or holders, or on first sightings with little life left.">
                       {discPct.toFixed(0)}%
                       {err != null && (
-                        <span className="ml-1 text-xs font-normal" style={{ color: "#6b6b88" }} title={`Rough dating error for this cohort: its source mix weighted by each source's mean error on the reference set (${(vintageGolden.facilities?.overall?.n ?? vintageGolden.overall.n)} loan-tranches). A small set, not a measure of the whole book.`}>
+                        <span className="ml-1 text-xs font-normal" style={{ color: "var(--ink-4)" }} title={`Rough dating error for this cohort: its source mix weighted by each source's mean error on the reference set (${(vintageGolden.facilities?.overall?.n ?? vintageGolden.overall.n)} loan-tranches). A small set, not a measure of the whole book.`}>
                           ±{err.toFixed(1)}y
                         </span>
                       )}
@@ -638,21 +682,21 @@ export default function VintagePage() {
                     <td className="px-4 py-3 text-sm" style={{ color: "#d1d5db" }}>${r.cohort_entry_cost_b.toFixed(1)}B</td>
                     <td className="px-4 py-3 text-sm" style={{ color: "#9ca3af" }}>{r.age_years.toFixed(2)}y</td>
                     <td className="px-4 py-3 text-sm" style={{ color: "#9ca3af" }} title={`The curve ends at ${tail.age_years.toFixed(2)}y, where ${tail.n_loans_eligible} of ${tail.n_loans_cohort} loans ($${tail.eligible_cost_b.toFixed(1)}B, ${tail.pct_eligible.toFixed(0)}% of the cohort's cost) are old enough to count.`}>
-                      {tail.age_years.toFixed(2)}y <span className="text-xs" style={{ color: tail.pct_eligible < 50 ? "#eab308" : "#6b6b88" }}>({tail.pct_eligible.toFixed(0)}% counted)</span>
+                      {tail.age_years.toFixed(2)}y <span className="text-xs" style={{ color: tail.pct_eligible < 50 ? "#eab308" : "var(--ink-4)" }}>({tail.pct_eligible.toFixed(0)}% counted)</span>
                     </td>
                     <td className="px-4 py-3 text-sm font-bold" style={{ color: defColor }}>
                       {defValue == null ? "—" : `${defValue.toFixed(2)}%`}
                       {altDef != null && defValue != null && Math.abs(altDef - defValue) >= 0.3 && (
-                        <span className="ml-1 text-xs font-normal" style={{ color: "#6b6b88" }} title={l1Only ? "Rate on all dated loans, every lien" : hcOnly ? "Rate on all dated loans, LOW-tier dates included" : "Rate on high-confidence dates only"}>
+                        <span className="ml-1 text-xs font-normal" style={{ color: "var(--ink-4)" }} title={l1Only ? "Rate on all dated loans, every lien" : hcOnly ? "Rate on all dated loans, LOW-tier dates included" : "Rate on high-confidence dates only"}>
                           ({altLabel} {altDef.toFixed(1)})
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-sm font-semibold" style={{ color: modValue != null && judgedPct < 50 ? "#6b6b88" : modColor }}
+                    <td className="px-4 py-3 text-sm font-semibold" style={{ color: modValue != null && judgedPct < 50 ? "var(--ink-4)" : modColor }}
                         title={`Loans whose modification history could not be judged, left out: ${r.pct_mod_unknown.toFixed(1)}% of the cost · loans their holder had not shown yet, left out: ${notYetSeen.toFixed(1)}%`}>
                       {modValue == null ? "—" : `${modValue.toFixed(2)}%${r.mod_partial ? "*" : ""}`}
                       {modValue != null && judgedPct < 50 && (
-                        <span className="ml-1 text-[10px] font-normal" style={{ color: "#6b6b88" }}>on {judgedPct.toFixed(0)}% of cost</span>
+                        <span className="ml-1 text-[10px] font-normal" style={{ color: "var(--ink-4)" }}>on {judgedPct.toFixed(0)}% of cost</span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-sm" style={{ color: naColor }}>{r.pct_ever_na == null ? "—" : `${r.pct_ever_na.toFixed(2)}%`}</td>
@@ -706,13 +750,13 @@ export default function VintagePage() {
                   {[1, 2, 3, 4, 5, 6].map((yr) => {
                     const row = rowAtAge(visibleRows, r.vintage_year, yr);
                     const v = row ? (row[defaultMetricKey] as number | null) : null;
-                    if (!row || v == null) return <td key={yr} className="px-4 py-3 text-sm" style={{ color: "#444" }}>&mdash;</td>;
-                    const color = v >= 8 ? "#dc2626" : v >= 4 ? "#f97316" : "#22c55e";
+                    if (!row || v == null) return <td key={yr} className="px-4 py-3 text-sm" style={{ color: "var(--ink-4)" }}>&mdash;</td>;
+                    const color = v >= 8 ? "var(--danger)" : v >= 4 ? "#f97316" : "#22c55e";
                     return (
                       <td key={yr} className="px-4 py-3 text-sm font-semibold" style={{ color }}
                           title={`${row.n_loans_eligible} loans, ${row.pct_eligible.toFixed(0)}% of the cohort's cost, old enough to reach year ${yr}`}>
                         {v.toFixed(2)}%{row.na_partial ? "*" : ""}
-                        {row.pct_eligible < 100 && <span className="ml-1 text-[10px] font-normal" style={{ color: "#6b6b88" }}>{row.pct_eligible.toFixed(0)}%</span>}
+                        {row.pct_eligible < 100 && <span className="ml-1 text-[10px] font-normal" style={{ color: "var(--ink-4)" }}>{row.pct_eligible.toFixed(0)}%</span>}
                       </td>
                     );
                   })}
@@ -721,7 +765,7 @@ export default function VintagePage() {
             </tbody>
           </table>
         </div>
-        <div className="px-5 py-3 text-xs border-t" style={{ borderColor: "#1e1e2e", color: "#6b6b88" }}>
+        <div className="px-5 py-3 text-xs border-t" style={{ borderColor: "#1e1e2e", color: "var(--ink-4)" }}>
           Small grey figures = share of the cohort&apos;s cost counted at that age when it is below 100%.
         </div>
       </div>
@@ -744,7 +788,7 @@ export default function VintagePage() {
           </p>
           <div className="flex flex-wrap gap-x-6 gap-y-2 mt-3 text-xs">
             <div className="flex items-center gap-1.5">
-              <span className="uppercase tracking-wider mr-1" style={{ color: "#6b6b88" }}>Metric</span>
+              <span className="uppercase tracking-wider mr-1" style={{ color: "var(--ink-4)" }}>Metric</span>
               {(Object.keys(METRIC_META) as Metric[]).map((m) => (
                 <button key={m} onClick={() => setMatrixMetric(m)} className="px-2.5 py-1 rounded border transition-all"
                         style={{ background: matrixMetric === m ? "rgba(99,102,241,0.15)" : "#111118", borderColor: matrixMetric === m ? "#6366f1" : "#2d2d45", color: matrixMetric === m ? "#a5b4fc" : "#9ca3af", whiteSpace: "nowrap" }}
@@ -754,7 +798,7 @@ export default function VintagePage() {
               ))}
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="uppercase tracking-wider mr-1" style={{ color: "#6b6b88" }}>View</span>
+              <span className="uppercase tracking-wider mr-1" style={{ color: "var(--ink-4)" }}>View</span>
               {([
                 { id: "absolute" as ViewMode, label: "Absolute %", hint: "Each cell is the BDC's metric value" },
                 { id: "relative" as ViewMode, label: "Relative (vs ind.)", hint: "Each cell is the BDC's difference in percentage points vs the industry at the same age" },
@@ -798,8 +842,8 @@ export default function VintagePage() {
                 const thinTotal = nCells < MIN_TOTAL_VINTAGES;
                 const totalDelta = total != null && bench != null ? total - bench : null;
                 const isAbs = matrixView === "absolute";
-                const totalStyle = total == null ? { bg: "transparent", fg: "#444" }
-                  : thinTotal ? { bg: "transparent", fg: "#6b6b88" }
+                const totalStyle = total == null ? { bg: "transparent", fg: "var(--ink-4)" }
+                  : thinTotal ? { bg: "transparent", fg: "var(--ink-4)" }
                   : isAbs ? absLevelColor(total, matrixMetric) : relDeltaColor(totalDelta ?? 0);
                 const totalText = total == null ? "—" : isAbs ? `${total.toFixed(2)}%` : `${(totalDelta ?? 0) > 0 ? "+" : ""}${(totalDelta ?? 0).toFixed(2)}pp`;
                 return (
@@ -822,7 +866,7 @@ export default function VintagePage() {
                 <td className="px-3 py-2.5"><span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#a5b4fc" }}>Industry</span></td>
                 {matrix.vintages.map((vy) => {
                   const v = matrix.industryByVintage.get(vy);
-                  if (v == null) return <td key={vy} className="px-3 py-2.5 text-center text-xs" style={{ color: "#444" }}>—</td>;
+                  if (v == null) return <td key={vy} className="px-3 py-2.5 text-center text-xs" style={{ color: "var(--ink-4)" }}>—</td>;
                   return (
                     <td key={vy} className="px-3 py-2.5 text-center font-semibold tabular-nums" style={{ color: "#d1d5db", fontSize: "0.95rem" }} title={`Industry at age ${v.age.toFixed(2)}y, the oldest age every loan in its ${vy} cohort has reached`}>
                       {v.v.toFixed(2)}%
@@ -835,7 +879,7 @@ export default function VintagePage() {
             </tbody>
           </table>
         </div>
-        <div className="px-5 py-3 text-xs border-t" style={{ borderColor: "#1e1e2e", color: "#6b6b88" }}>
+        <div className="px-5 py-3 text-xs border-t" style={{ borderColor: "#1e1e2e", color: "var(--ink-4)" }}>
           Hover any cell for its age, cohort size and dating mix. {sortedTickers.length} BDCs · {matrix.vintages.length}{" "}vintages. Each BDC cell
           is compared with the industry at the BDC cohort&apos;s own fully-seasoned age; the Industry row shows the industry cohort at its own.
           {matrix.dropped.length > 0 && (

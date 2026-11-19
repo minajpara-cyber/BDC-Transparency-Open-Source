@@ -1,107 +1,221 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useId, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
+import {
+  SEARCH_INDEX_URL,
+  prepareIndex,
+  searchEntries,
+  type PreparedEntry,
+  type SearchEntry,
+} from "@/lib/searchIndex";
 
-type Hit = { label: string; sub: string; href: string };
-
-// Data files are loaded on first focus (dynamic import) so the search index
-// never weighs down the initial bundle of every page.
-let INDEX: Hit[] | null = null;
-async function loadIndex(): Promise<Hit[]> {
-  if (INDEX) return INDEX;
-  const [{ borrowers }, { sponsors }, { bdcs }] = await Promise.all([
-    import("@/data/borrowers_index"),
-    import("@/data/sponsors_index"),
-    import("@/data/bdcs"),
-  ]);
-  const idx: Hit[] = [];
-  for (const b of bdcs) {
-    idx.push({ label: `${b.ticker} — ${b.name}`, sub: "BDC", href: `/bdcs/${b.slug}` });
+// The index (names and links only) is a static JSON file fetched on first
+// focus, so it never weighs down the initial bundle of any page.
+let INDEX: Promise<PreparedEntry[]> | null = null;
+function loadIndex(): Promise<PreparedEntry[]> {
+  if (!INDEX) {
+    INDEX = fetch(SEARCH_INDEX_URL)
+      .then((r) => {
+        if (!r.ok) throw new Error(`search index: HTTP ${r.status}`);
+        return r.json() as Promise<SearchEntry[]>;
+      })
+      .then(prepareIndex);
+    INDEX.catch(() => { INDEX = null; }); // let the next focus retry
   }
-  for (const s of sponsors) {
-    idx.push({ label: s.sponsor, sub: "Sponsor", href: `/sponsors/${s.sponsor_slug}` });
-  }
-  for (const b of borrowers) {
-    idx.push({
-      label: b.name,
-      sub: `Borrower · ${b.n_holders} holder${b.n_holders > 1 ? "s" : ""}`,
-      href: `/borrowers#${b.slug}`,
-    });
-  }
-  INDEX = idx;
-  return idx;
+  return INDEX;
 }
 
-export default function SiteSearch() {
+type Status = "idle" | "loading" | "ready" | "error";
+
+/**
+ * Search over BDCs, sponsors and borrowers, as an ARIA combobox: the arrow
+ * keys move through the results, Enter opens one, Escape closes the list.
+ * `variant="menu"` is the full-width version for the mobile menu, with the
+ * results in the flow of the menu rather than floating over the page.
+ */
+export default function SiteSearch({
+  variant = "header",
+  onNavigate,
+}: {
+  variant?: "header" | "menu";
+  onNavigate?: () => void;
+}) {
   const router = useRouter();
+  const id = useId();
+  const inputId = `${id}-input`;
+  const listId = `${id}-list`;
+  const optionId = (i: number) => `${id}-opt-${i}`;
   const [q, setQ] = useState("");
-  const [hits, setHits] = useState<Hit[]>([]);
   const [open, setOpen] = useState(false);
-  const boxRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(-1);
+  const [index, setIndex] = useState<PreparedEntry[] | null>(null);
+  const [status, setStatus] = useState<Status>("idle");
 
-  useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
-  }, []);
+  const ensureIndex = () => {
+    if (index || status === "loading") return;
+    setStatus("loading");
+    loadIndex().then(
+      (idx) => { setIndex(idx); setStatus("ready"); },
+      () => setStatus("error"),
+    );
+  };
 
-  useEffect(() => {
-    let cancelled = false;
-    if (q.trim().length < 2) { setHits([]); return; }
-    loadIndex().then((idx) => {
-      if (cancelled) return;
-      const needle = q.trim().toLowerCase();
-      const starts: Hit[] = [];
-      const contains: Hit[] = [];
-      for (const h of idx) {
-        const l = h.label.toLowerCase();
-        if (l.startsWith(needle)) starts.push(h);
-        else if (l.includes(needle)) contains.push(h);
-        if (starts.length >= 8) break;
-      }
-      setHits([...starts, ...contains].slice(0, 8));
-    });
-    return () => { cancelled = true; };
-  }, [q]);
+  const hits = useMemo(() => (index ? searchEntries(index, q) : []), [index, q]);
+  const typed = q.trim().length >= 2;
+  const panelOpen = open && typed;
+  const listOpen = panelOpen && hits.length > 0;
+
+  const counts = useMemo(() => {
+    const c = { bdc: 0, sponsor: 0, borrower: 0 };
+    for (const e of index ?? []) {
+      if (e.sub === "BDC") c.bdc++;
+      else if (e.sub === "Sponsor") c.sponsor++;
+      else c.borrower++;
+    }
+    return c;
+  }, [index]);
+
+  const done = () => {
+    setOpen(false);
+    setQ("");
+    setActive(-1);
+    onNavigate?.();
+  };
+  const go = (h: SearchEntry) => {
+    router.push(h.href);
+    done();
+  };
+
+  // what a screen reader hears as the results change
+  const announcement = !panelOpen ? ""
+    : status === "error" ? "Search could not load."
+    : !index ? ""
+    : hits.length === 0 ? `No matches for ${q.trim()}.`
+    : `${hits.length} result${hits.length === 1 ? "" : "s"}.`;
+
+  const menu = variant === "menu";
+  const linkClass = "underline text-indigo-300 hover:text-white";
 
   return (
-    <div ref={boxRef} className="relative">
-      <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border"
-        style={{ borderColor: "#2d2d50", background: "#12121c" }}>
-        <Search size={13} style={{ color: "#6b7280" }} />
+    <div
+      className={menu ? "relative w-full" : "relative"}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
+      <div
+        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border focus-within:ring-2 focus-within:ring-indigo-400/70"
+        style={{ borderColor: "var(--control-border)", background: "#12121c" }}
+      >
+        <Search size={menu ? 15 : 13} style={{ color: "var(--ink-4)" }} aria-hidden="true" />
+        <label htmlFor={inputId} className="sr-only">Search borrowers, sponsors and BDCs</label>
         <input
+          id={inputId}
+          type="text"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={listOpen}
+          aria-controls={listId}
+          aria-activedescendant={listOpen && active >= 0 ? optionId(active) : undefined}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          enterKeyHint="go"
           value={q}
-          onFocus={() => { setOpen(true); loadIndex(); }}
-          onChange={(e) => { setQ(e.target.value); setOpen(true); }}
+          onFocus={() => { setOpen(true); ensureIndex(); }}
+          onClick={() => setOpen(true)}
+          onChange={(e) => { setQ(e.target.value); setOpen(true); setActive(-1); ensureIndex(); }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && hits.length) {
-              router.push(hits[0].href); setOpen(false); setQ("");
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+              e.preventDefault();
+              if (!open) { setOpen(true); return; }
+              const n = hits.length;
+              if (!n) return;
+              setActive((a) => (e.key === "ArrowDown" ? (a + 1) % n : a <= 0 ? n - 1 : a - 1));
+            } else if (e.key === "Enter") {
+              if (!listOpen) return;
+              e.preventDefault();
+              go(hits[active >= 0 && active < hits.length ? active : 0]);
+            } else if (e.key === "Escape") {
+              // first Escape closes the list, a second one clears the box
+              if (panelOpen) { setOpen(false); setActive(-1); }
+              else setQ("");
             }
-            if (e.key === "Escape") setOpen(false);
           }}
           placeholder="Borrower, sponsor, BDC…"
-          className="bg-transparent outline-none text-sm w-40 lg:w-48 text-gray-200 placeholder:text-gray-600"
+          className={`bg-transparent outline-none text-gray-200 placeholder:text-ink-4 ${
+            // 16px in the mobile menu so iOS does not zoom the page on focus
+            menu ? "text-base w-full" : "text-sm w-40 lg:w-48"
+          }`}
         />
       </div>
-      {open && hits.length > 0 && (
-        <div className="absolute right-0 mt-1.5 w-80 rounded-lg border shadow-xl z-50 overflow-hidden"
-          style={{ background: "#15151f", borderColor: "#2d2d50" }}>
+
+      <div role="status" className="sr-only">{announcement}</div>
+
+      {/* A mouse-down inside the panel keeps focus in the input, so a click on
+          a result is not lost to the blur that closes the panel. */}
+      <div
+        hidden={!panelOpen}
+        onMouseDown={(e) => e.preventDefault()}
+        className={`rounded-lg border shadow-xl overflow-hidden ${
+          menu ? "mt-1.5 w-full" : "absolute right-0 mt-1.5 w-80 z-50"
+        }`}
+        style={{ background: "#15151f", borderColor: "#2d2d50" }}
+      >
+        <ul id={listId} role="listbox" aria-label="Search results" hidden={!listOpen}>
           {hits.map((h, i) => (
-            <button
-              key={i}
-              onClick={() => { router.push(h.href); setOpen(false); setQ(""); }}
-              className="w-full text-left px-3 py-2 text-sm hover:bg-indigo-500/10 flex items-center justify-between gap-2"
+            <li
+              key={h.href}
+              id={optionId(i)}
+              role="option"
+              aria-selected={i === active}
+              onMouseMove={() => { if (i !== active) setActive(i); }}
+              style={{ background: i === active ? "rgba(99,102,241,0.14)" : undefined }}
             >
-              <span className="text-gray-200 truncate">{h.label}</span>
-              <span className="text-xs whitespace-nowrap" style={{ color: "#6b7280" }}>{h.sub}</span>
-            </button>
+              <Link
+                href={h.href}
+                prefetch={false}
+                tabIndex={-1}
+                onClick={done}
+                className={`px-3 text-sm flex items-center justify-between gap-2 ${menu ? "py-2.5" : "py-2"}`}
+              >
+                <span className="text-gray-200 truncate">{h.label}</span>
+                <span className="text-xs whitespace-nowrap" style={{ color: "#8b8ba8" }}>{h.sub}</span>
+              </Link>
+            </li>
           ))}
-        </div>
-      )}
+        </ul>
+
+        {panelOpen && !listOpen && (
+          <div className="px-3 py-2.5 text-sm" style={{ color: "#9ca3af" }}>
+            {status === "error" ? (
+              <>
+                Search could not load.{" "}
+                <Link href="/borrowers" onClick={done} className={linkClass}>Browse the borrower index</Link>
+              </>
+            ) : !index ? (
+              "Loading…"
+            ) : (
+              <>
+                <div className="text-gray-200">No matches for &ldquo;{q.trim()}&rdquo;.</div>
+                <div className="text-xs mt-1" style={{ color: "#8b8ba8" }}>
+                  Search looks up the names of {counts.bdc} BDCs, {counts.sponsor} sponsors and the{" "}
+                  {counts.borrower.toLocaleString()}{" "}borrowers that have a page.
+                </div>
+                <div className="text-xs mt-2 flex gap-3">
+                  <Link href="/borrowers" onClick={done} className={linkClass}>Borrower index</Link>
+                  <Link href="/sponsors" onClick={done} className={linkClass}>Sponsors</Link>
+                  <Link href="/bdcs" onClick={done} className={linkClass}>BDCs</Link>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

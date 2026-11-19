@@ -84,7 +84,7 @@ export default function IncomeTrendChart({
         {subtitle && <p className="text-xs mt-1 max-w-4xl" style={{ color: "#8b8ba8" }}>{subtitle}</p>}
       </div>
       <div className="flex flex-wrap gap-1.5 mb-4">
-        <span className="text-xs mr-1 self-center" style={{ color: "#6b6b88" }}>
+        <span className="text-xs mr-1 self-center" style={{ color: "var(--ink-4)" }}>
           BDCs ({sel.length}/{MAX_BDCS}) ·
         </span>
         {tickers.map((t) => {
@@ -113,9 +113,9 @@ export default function IncomeTrendChart({
         <ResponsiveContainer>
           <LineChart data={data} margin={{ top: 10, right: 20, left: 0, bottom: 8 }}>
             <CartesianGrid stroke="#1e1e2e" vertical={false} />
-            <XAxis dataKey="period_end" tick={{ fill: "#6b6b88", fontSize: 11 }}
+            <XAxis dataKey="period_end" tick={{ fill: "var(--ink-4)", fontSize: 11 }}
               tickFormatter={(v: string) => v.slice(0, 7)} minTickGap={28} />
-            <YAxis tick={{ fill: "#6b6b88", fontSize: 11 }} width={52}
+            <YAxis tick={{ fill: "var(--ink-4)", fontSize: 11 }} width={52}
               domain={isCoverage(metric) ? [0, "auto"] : [0, "auto"]}
               tickFormatter={(v: number) => (isCoverage(metric) ? `${v.toFixed(1)}x` : `${v.toFixed(0)}%`)} />
             {isCoverage(metric) && (
@@ -140,7 +140,7 @@ export default function IncomeTrendChart({
           </LineChart>
         </ResponsiveContainer>
       </div>
-      <p className="text-xs mt-2" style={{ color: "#6b6b88" }}>
+      <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
         Dashed white = median of the covered BDCs each quarter. Every point is a trailing four-quarter
         figure, so one lumpy quarter moves it a quarter as much.
       </p>

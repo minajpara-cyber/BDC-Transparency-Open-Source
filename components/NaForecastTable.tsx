@@ -193,7 +193,7 @@ export default function NaForecastTable() {
               Use it to rank BDCs, not as a precise number for any one of them; the 80% range shows
               how imprecise it is. Click a BDC&apos;s &ldquo;names&rdquo; to see the borrowers behind its number.
             </p>
-            <p className="text-xs mt-2 max-w-4xl" style={{ color: "#6b6b88" }}>
+            <p className="text-xs mt-2 max-w-4xl" style={{ color: "var(--ink-4)" }}>
               {counts.standard} BDCs have standard-confidence projections.{" "}
               {lowerForInputs > 0 && (
                 <>
@@ -276,7 +276,7 @@ export default function NaForecastTable() {
                   <td className="px-3 py-2 text-right tabular-nums" style={{ color: "#9ca3af" }}>
                     <div>{fmtPct(snapshot?.na_pct_at_cost)}</div>
                     {basisLabel && (
-                      <div className="text-[10px] mt-0.5 whitespace-nowrap" style={{ color: "#6b6b88" }}>
+                      <div className="text-[10px] mt-0.5 whitespace-nowrap" style={{ color: "var(--ink-4)" }}>
                         {basisLabel}
                       </div>
                     )}
@@ -285,19 +285,19 @@ export default function NaForecastTable() {
                     style={{ background: bandColor(value), color: confidence === "standard" ? "#fafafa" : "#d1d5db" }}>
                     {fmtPct(value)}
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-xs" style={{ color: "#6b6b88" }}>
+                  <td className="px-3 py-2 text-right tabular-nums text-xs" style={{ color: "var(--ink-4)" }}>
                     {rangeText(row, value, formationMeta, " – ") ?? "—"}
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums" style={{ color: "#6b6b88" }}>
+                  <td className="px-3 py-2 text-right tabular-nums" style={{ color: "var(--ink-4)" }}>
                     {fmtPct(row.form_trailing)}
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums"
-                    style={{ color: row.xh_pp == null ? "#6b6b88" : row.xh_pp >= 2 ? "#ef4444" : row.xh_pp >= 0.5 ? "#f59e0b" : "#6b6b88" }}
+                    style={{ color: row.xh_pp == null ? "var(--ink-4)" : row.xh_pp >= 2 ? "#ef4444" : row.xh_pp >= 0.5 ? "#f59e0b" : "var(--ink-4)" }}
                     title="Share of this BDC's performing book (at cost) in its own loans on the same lien as, or junior to, a loan another BDC has on non-accrual. A preferred share or other equity on non-accrual does not count; a BDC that has not filed this quarter yet counts at its last filing.">
                     {fmtPct(row.xh_pp)}
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums"
-                    style={{ color: row.b90_pp != null && row.b90_pp >= 15 ? "#f59e0b" : "#6b6b88" }}
+                    style={{ color: row.b90_pp != null && row.b90_pp >= 15 ? "#f59e0b" : "var(--ink-4)" }}
                     title="Share of the loan cost of performing borrowers (nothing on non-accrual here) whose loans, taken together, are marked below 90¢ per dollar of par. The mark is fair value ÷ par; at a BDC whose schedule nets the undrawn discount into a facility's fair value, a loan with an undrawn commitment is priced on its whole commitment. Borrowers with no usable par, and equity, are left out.">
                     {fmtPct(row.b90_pp, 1)}
                   </td>
@@ -305,11 +305,11 @@ export default function NaForecastTable() {
                     <span className="inline-block rounded px-2 py-1 whitespace-nowrap" style={CONFIDENCE_STYLE[confidence]}>
                       {confidenceLabel(row)}
                     </span>
-                    <div className="text-[10px] mt-1" style={{ color: "#6b6b88" }}>
+                    <div className="text-[10px] mt-1" style={{ color: "var(--ink-4)" }}>
                       {confidence === "none" ? notModelledReason(row) : coverage ?? "Input coverage unknown"}
                     </div>
                     {confidence !== "none" && backtestText(row, formationMeta) && (
-                      <div className="text-[10px] mt-0.5 whitespace-nowrap" style={{ color: "#6b6b88" }} data-backtest-n={backtestCount(row) ?? ""}>
+                      <div className="text-[10px] mt-0.5 whitespace-nowrap" style={{ color: "var(--ink-4)" }} data-backtest-n={backtestCount(row) ?? ""}>
                         {backtestText(row, formationMeta)}
                       </div>
                     )}
@@ -319,7 +319,7 @@ export default function NaForecastTable() {
                       <td className="px-3 py-2 text-right tabular-nums" style={{ color: "#9ca3af" }}>
                         <div>{fmtPct(row.na_q1)}</div>
                         {row.na_q1 != null && row.q1_label && (
-                          <div className="text-[10px] mt-0.5 whitespace-nowrap" style={{ color: "#6b6b88" }}>
+                          <div className="text-[10px] mt-0.5 whitespace-nowrap" style={{ color: "var(--ink-4)" }}>
                             {row.q1_label}
                           </div>
                         )}
@@ -328,7 +328,7 @@ export default function NaForecastTable() {
                         style={{ color: row.rise_tier == null ? "#8b8ba8" : row.rise_tier === "top" ? "#ef4444" : row.rise_tier === "2-5" ? "#f59e0b" : "#8b8ba8" }}>
                         <div>{riseRankText(row) ?? "—"}</div>
                         {riseRecordText(row) && (
-                          <div className="text-[10px] font-normal mt-0.5 whitespace-nowrap" style={{ color: "#6b6b88" }}>
+                          <div className="text-[10px] font-normal mt-0.5 whitespace-nowrap" style={{ color: "var(--ink-4)" }}>
                             {riseRecordText(row)}
                           </div>
                         )}
@@ -344,7 +344,7 @@ export default function NaForecastTable() {
                       </div>
                       <table className="text-xs">
                         <thead>
-                          <tr style={{ color: "#6b6b88" }}>
+                          <tr style={{ color: "var(--ink-4)" }}>
                             {["Borrower", "Chance ≤1yr", "Cost", "Expected", "Share of forecast"].map((h, k) => (
                               <th key={h} className={`font-medium pb-1 ${k === 0 ? "text-left pr-6" : "text-right px-3"}`}>{h}</th>
                             ))}
@@ -384,7 +384,7 @@ export default function NaForecastTable() {
           <div className="overflow-x-auto">
             <table className="text-xs" style={{ minWidth: 380 }} data-validation-sample={fm.n ?? ""}>
               <thead>
-                <tr style={{ color: "#6b6b88" }}>
+                <tr style={{ color: "var(--ink-4)" }}>
                   <th className="text-left pr-4 pb-1 font-medium">Forecast bucket</th>
                   {quartiles.map((q) => (
                     <th key={q.q} className="text-right px-3 pb-1 font-medium">
@@ -407,18 +407,18 @@ export default function NaForecastTable() {
                   ))}
                 </tr>
                 <tr>
-                  <td className="pr-4 py-0.5" style={{ color: "#6b6b88" }}>BDC-quarters</td>
+                  <td className="pr-4 py-0.5" style={{ color: "var(--ink-4)" }}>BDC-quarters</td>
                   {quartiles.map((q) => (
-                    <td key={q.q} className="text-right px-3 py-0.5 tabular-nums" style={{ color: "#6b6b88" }}>{q.n}</td>
+                    <td key={q.q} className="text-right px-3 py-0.5 tabular-nums" style={{ color: "var(--ink-4)" }}>{q.n}</td>
                   ))}
                 </tr>
               </tbody>
             </table>
           </div>
         ) : (
-          <p className="text-xs" style={{ color: "#6b6b88" }}>No back-test results are in this data release.</p>
+          <p className="text-xs" style={{ color: "var(--ink-4)" }}>No back-test results are in this data release.</p>
         )}
-        <p className="text-xs mt-2" style={{ color: "#6b6b88" }}>
+        <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
           <span className="text-white">The test.</span>{" "}We re-ran the model at past quarter-ends and compared
           each forecast with what then happened. Each past forecast was fitted only on loans whose
           {embargoQ != null ? ` ${embargoQ}-quarter` : ""}{" "}outcome was already known on that date, so the
@@ -429,7 +429,7 @@ export default function NaForecastTable() {
           {fm.n != null && ` That strictness leaves a small sample — ${fm.n} BDC-quarters — so read these results as indicative.`}
         </p>
         {reading.lowest && reading.highest && (
-          <p className="text-xs mt-2" style={{ color: "#6b6b88" }}>
+          <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
             <span className="text-white">What it shows.</span>{" "}
             {reading.ordered
               ? `Realised formation rose with each step up in forecast, from ${fmtPct(reading.lowest.actual)} in the lowest bucket to ${fmtPct(reading.highest.actual)} in the highest`
@@ -443,7 +443,7 @@ export default function NaForecastTable() {
           </p>
         )}
         {bias && (
-          <p className="text-xs mt-2" style={{ color: "#6b6b88" }}>
+          <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
             <span className="text-white">Why it runs low.</span>{" "}
             {bias}
             {(fm.bias ?? 0) < 0
@@ -459,7 +459,7 @@ export default function NaForecastTable() {
             <div className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: "#8b8ba8" }}>
               How the last step was chosen
             </div>
-            <p className="text-xs mb-2" style={{ color: "#6b6b88" }}>
+            <p className="text-xs mb-2" style={{ color: "var(--ink-4)" }}>
               The model&apos;s raw scores have to be turned into an expected rate. We tried {options.length}{" "}ways of
               doing that on the same back-test, each refitted at every past quarter on outcomes already known
               then (settings picked on the first half of the test, {shippedOption.candidate.early?.from?.slice(0, 7)} to{" "}
@@ -472,7 +472,7 @@ export default function NaForecastTable() {
             <div className="overflow-x-auto">
               <table className="text-xs" style={{ minWidth: 560 }} data-calibration-options={options.length}>
                 <thead>
-                  <tr style={{ color: "#6b6b88" }}>
+                  <tr style={{ color: "var(--ink-4)" }}>
                     {["Method", "Average miss", "Average signed miss", "Rank correlation", "Average projection today", "Above tested range"]
                       .map((c, i) => (
                         <th key={c} className={`${i === 0 ? "text-left pr-4" : "text-right px-3"} pb-1 font-medium`}>{c}</th>
@@ -494,7 +494,7 @@ export default function NaForecastTable() {
               </table>
             </div>
             {relative && (
-              <p className="text-xs mt-2" style={{ color: "#6b6b88" }}>
+              <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
                 <span className="text-white">Why this one.</span>{" "}The model&apos;s chances tell BDCs apart well, but
                 their average across all BDCs has not tracked how many new non-accruals followed, so a method that
                 lets a rise in every BDC&apos;s chance carry the level up can publish far above anything that has
@@ -506,12 +506,12 @@ export default function NaForecastTable() {
           </div>
         )}
         {labels && (
-          <p className="text-xs mt-2" style={{ color: "#6b6b88" }}>
+          <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
             <span className="text-white">What counts as new.</span>{" "}{labels}
           </p>
         )}
         {(nextQuarterMeta?.mean_abs != null || directionMeta?.auc != null) && (
-          <p className="text-xs mt-2" style={{ color: "#6b6b88" }}>
+          <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
             <span className="text-white">Next-quarter columns.</span>{" "}The rate comes from a simpler model of the
             non-accrual rate itself, for each BDC&apos;s own next quarter.
             {nextQuarterMeta?.mean_abs != null && nextQuarterMeta.naive_mean_abs != null &&
@@ -526,7 +526,7 @@ export default function NaForecastTable() {
           </p>
         )}
         {signals.length > 0 && (
-          <p className="text-xs mt-2" style={{ color: "#6b6b88" }}>
+          <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
             <span className="text-white">What drives it.</span>{" "}Borrower-level signals, each weighted by
             cost: {signals.join("; ")}.{" "}When a signal can&apos;t be observed for a loan, the model records
             that it is missing instead of assuming &ldquo;no&rdquo;; the confidence column shows how much of
@@ -536,14 +536,14 @@ export default function NaForecastTable() {
             {fm.observability?.label_basis === "debt" ? " that all its funded loans are accruing today." : " it is accruing today."}
           </p>
         )}
-        <p className="text-xs mt-2" style={{ color: "#6b6b88" }}>
+        <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
           <span className="text-white">What we tested and dropped</span>, because the misses are as
           informative as the hits: amend-and-extends, spread cuts, stressed cuts to the loan amount, lien downgrades,
           debt-for-equity swaps, second-lien and subordinated flags, how stressed the borrower&apos;s sector, the BDC&apos;s book or the
           whole market is, and a machine-learned model on the same inputs (gradient boosting ranked no better than this one, which
           can be read term by term). They add nothing once the mark, PIK, equity, maturity and spread are counted.
         </p>
-        <p className="text-xs mt-2" style={{ color: "#6b6b88" }}>
+        <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
           <span className="text-white">Changed November 2026.</span>{" "}The watchlist, the forward queue and this table now read
           one model instead of three scorings. FSK&apos;s non-accrual flags before 2021-09 now count (they match the rates FSK printed
           within 0.07pp in every quarter tested), so the model has seen the 2020 defaults. CLO and other structured notes, joint
@@ -552,7 +552,7 @@ export default function NaForecastTable() {
           joint-venture interests are not in the at-risk book at all. The range is simulated from each BDC&apos;s own
           borrowers rather than taken from past misses at a similar level, and a forecast can no longer sit at exactly 0%.
         </p>
-        <p className="text-xs mt-2" style={{ color: "#6b6b88" }}>
+        <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
           <span className="text-white">Corrected September 2026.</span>{" "}The back-test now waits for
           outcomes to be known before using a loan for training — earlier versions did not, which made
           the track record look better than it was. Unknown non-accrual status is no longer counted as

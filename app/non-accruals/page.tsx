@@ -8,6 +8,7 @@ import { enrichedBDCs, naPublicationDisplay } from "@/lib/enrichBDC";
 import { enrichedPikPublication, formatPikPublication, pikPublicationLabel } from "@/lib/pikPublication";
 import { creditQuality } from "@/data/credit_quality";
 import { industryNaPool, naPoolExclusionText } from "@/lib/naCoverage";
+import { fmtLongDay } from "@/lib/dates";
 import {
   currentNonAccruals,
   nonAccrualFlow,
@@ -16,11 +17,18 @@ import {
 
 const fmtPct = (v: number | null | undefined) => v == null ? "—" : `${v.toFixed(2)}%`;
 
-// Software sectors as the filings name them (SOI industry text)
+// Software sectors as the filings name them (the schedule of investments' industry text)
 const SOFTWARE_INDUSTRY = /software|information technology|it services|internet|saas/i;
 
 // A hand-entered news item may not state a credit status: that comes from filings.
-const marketNews = recentAlerts.filter((a) => !/non-?\s?accrual/i.test(`${a.title} ${a.description}`));
+// Nor a dealer's quote for a loan: loan prices on this site are the BDCs' own
+// fair-value marks, and the pipeline reads no dealer quotes.
+const marketNews = recentAlerts
+  .filter((a) => !/non-?\s?accrual/i.test(`${a.title} ${a.description}`))
+  .filter((a) => !/bid\/offer|secondary (private credit )?(bid|list)/i.test(`${a.title} ${a.description}`))
+  .sort((a, b) => b.date.localeCompare(a.date));
+const newsFirst = marketNews[marketNews.length - 1]?.date;
+const newsLast = marketNews[0]?.date;
 
 /** The borrower page slug the export resolved for a row, or null (no page). */
 function rowSlug(r: object): string | null {
@@ -144,21 +152,21 @@ export default function NonAccrualsPage() {
         <div className="rounded-xl border p-4" style={{ background: "#180505", borderColor: "#7f1d1d" }}>
           <div className="text-xs mb-1" style={{ color: "#8b8ba8" }}>NA Positions</div>
           <div className="text-2xl font-bold" style={{ color: "#ef4444" }}>{filteredCurrent.length}</div>
-          <div className="text-xs mt-1" style={{ color: "#6b6b88" }}>
+          <div className="text-xs mt-1" style={{ color: "var(--ink-4)" }}>
             {tickerFilter === "All" ? `across ${new Set(filteredCurrent.map((r) => r.ticker)).size} BDCs` : tickerFilter}
           </div>
         </div>
         <div className="rounded-xl border p-4" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
           <div className="text-xs mb-1" style={{ color: "#8b8ba8" }}>Total NA Fair Value</div>
           <div className="text-2xl font-bold text-white">${(totalFV / 1000).toFixed(2)}B</div>
-          <div className="text-xs mt-1" style={{ color: "#6b6b88" }}>${(totalCost / 1000).toFixed(2)}B at cost</div>
+          <div className="text-xs mt-1" style={{ color: "var(--ink-4)" }}>${(totalCost / 1000).toFixed(2)}B at cost</div>
         </div>
         <div className="rounded-xl border p-4" style={{ background: "#1a0e05", borderColor: "#7c2d12" }}>
           <div className="text-xs mb-1" style={{ color: "#8b8ba8" }}>Implied Haircut</div>
           <div className="text-2xl font-bold" style={{ color: "#f97316" }}>
             -${(haircut / 1000).toFixed(2)}B
           </div>
-          <div className="text-xs mt-1" style={{ color: "#6b6b88" }}>
+          <div className="text-xs mt-1" style={{ color: "var(--ink-4)" }}>
             -{totalCost > 0 ? (100 * haircut / totalCost).toFixed(1) : "0"}% of cost
           </div>
         </div>
@@ -167,7 +175,7 @@ export default function NonAccrualsPage() {
           <div className="text-2xl font-bold text-white">
             +{newNAEvents.length} / -{curedEvents.length}
           </div>
-          <div className="text-xs mt-1" style={{ color: "#6b6b88" }}>new non-accruals / back to accruing</div>
+          <div className="text-xs mt-1" style={{ color: "var(--ink-4)" }}>new non-accruals / back to accruing</div>
         </div>
       </div>
 
@@ -232,7 +240,7 @@ export default function NonAccrualsPage() {
                 return (
                   <tr key={`${r.ticker}-${i}`} className="border-t" style={{ borderColor: "#1a1a28", background: i % 2 === 0 ? "#111118" : "#0f0f16" }}>
                     <td className="px-4 py-3">
-                      <Link href={`/bdcs/${r.ticker.toLowerCase()}`}>
+                      <Link href={`/bdcs/${r.ticker.toLowerCase()}`} prefetch={false}>
                         <span className="px-2 py-0.5 rounded text-xs font-mono font-bold" style={{ background: "rgba(239,68,68,0.12)", color: "#ef4444", border: "1px solid rgba(239,68,68,0.2)" }}>
                           {r.ticker}
                         </span>
@@ -240,7 +248,7 @@ export default function NonAccrualsPage() {
                     </td>
                     <td className="px-4 py-3">
                       {borrowerSlug ? (
-                        <Link href={`/borrowers/${borrowerSlug}`} className="text-sm font-medium text-white hover:text-red-400 transition-colors">
+                        <Link href={`/borrowers/${borrowerSlug}`} prefetch={false} className="text-sm font-medium text-white hover:text-red-400 transition-colors">
                           {r.company}
                         </Link>
                       ) : (
@@ -298,7 +306,7 @@ export default function NonAccrualsPage() {
                   <div className="text-sm font-semibold" style={{ color: "#ef4444" }}>
                     {fmtFV(e.cur_fv_m)}
                   </div>
-                  <div className="text-xs" style={{ color: "#6b6b88" }}>FV</div>
+                  <div className="text-xs" style={{ color: "var(--ink-4)" }}>FV</div>
                 </div>
               </div>
             ))}
@@ -338,7 +346,7 @@ export default function NonAccrualsPage() {
                   <div className="text-sm font-semibold" style={{ color: "#22c55e" }}>
                     {fmtFV(e.prv_fv_m)}
                   </div>
-                  <div className="text-xs" style={{ color: "#6b6b88" }}>was FV</div>
+                  <div className="text-xs" style={{ color: "var(--ink-4)" }}>was FV</div>
                 </div>
               </div>
             ))}
@@ -358,11 +366,11 @@ export default function NonAccrualsPage() {
               <div key={e.event_id} className="border-t py-2 text-xs" style={{ borderColor: "#2d2d45" }}>
                 <Link href={`/bdcs/${e.ticker.toLowerCase()}`} className="font-mono text-indigo-300">{e.ticker}</Link>
                 <span className="text-gray-200"> · {e.company}</span>
-                <div className="text-gray-500">{e.investment_type ?? "Type unavailable"} · {e.prior_period_end} → {e.period_end}</div>
+                <div className="text-ink-4">{e.investment_type ?? "Type unavailable"} · {e.prior_period_end} → {e.period_end}</div>
                 <div className="text-gray-400">Prior FV {fmtFV(e.prv_fv_m)} · current FV {fmtFV(e.cur_fv_m)}</div>
               </div>
             ))}
-            {group.rows.length === 0 && <p className="text-xs text-gray-500">No observations in this category.</p>}
+            {group.rows.length === 0 && <p className="text-xs text-ink-4">No observations in this category.</p>}
           </details>
         ))}
       </div>
@@ -381,7 +389,7 @@ export default function NonAccrualsPage() {
             schedules net the undrawn discount into a facility&apos;s fair value, a loan with an undrawn commitment is priced on its whole
             commitment. &quot;—&quot; means the loans have no usable par (among the reasons: the par is the whole commitment of a partly
             drawn facility, a revolver or delayed draw would price 5¢ or more below the borrower&apos;s other loans, or a loan&apos;s
-            undrawn commitment could not be tied to it), or only part of them has one. Names are normalized via the bdctransparency.io alias dictionary so divergent legal-entity
+            undrawn commitment could not be tied to it), or only part of them has one. Names are normalized via the alias dictionary of bdctransparency.io (an external site, separate from this one) so divergent legal-entity
             strings roll up to a single operating company.
           </p>
         </div>
@@ -391,7 +399,7 @@ export default function NonAccrualsPage() {
               <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
                 <div>
                   {rowSlug(d) ? (
-                    <Link href={`/borrowers/${rowSlug(d)}`} className="text-sm font-semibold text-white hover:text-orange-400 transition-colors">
+                    <Link href={`/borrowers/${rowSlug(d)}`} prefetch={false} className="text-sm font-semibold text-white hover:text-orange-400 transition-colors">
                       {d.display_name}
                     </Link>
                   ) : (
@@ -405,12 +413,12 @@ export default function NonAccrualsPage() {
                   <div className="text-sm font-semibold" style={{ color: "#f97316" }}>
                     ${d.total_fv_na_m.toFixed(1)}M of loans flagged
                   </div>
-                  <div className="text-xs" style={{ color: "#6b6b88" }}>of ${d.total_fv_m.toFixed(1)}M of loans held</div>
+                  <div className="text-xs" style={{ color: "var(--ink-4)" }}>of ${d.total_fv_m.toFixed(1)}M of loans held</div>
                 </div>
               </div>
               <div className="flex flex-wrap gap-2 mt-1">
                 {d.holders.map((h) => (
-                  <Link key={h.ticker} href={`/bdcs/${h.ticker.toLowerCase()}`}>
+                  <Link key={h.ticker} href={`/bdcs/${h.ticker.toLowerCase()}`} prefetch={false}>
                     <span
                       className="inline-flex items-center gap-2 px-2 py-1 rounded text-xs font-mono border"
                       style={{
@@ -499,7 +507,7 @@ export default function NonAccrualsPage() {
                   </td>
                   <td className="px-4 py-3 text-xs" style={{ color: "#a5b4fc" }}>{bdc.asOf ?? "—"}</td>
                   <td className="px-4 py-3 text-xs" style={{
-                    color: bdc.delta_na_pct == null ? "#6b6b88" : bdc.delta_na_pct > 0.005 ? "#ef4444" : bdc.delta_na_pct < -0.005 ? "#22c55e" : "#9ca3af",
+                    color: bdc.delta_na_pct == null ? "var(--ink-4)" : bdc.delta_na_pct > 0.005 ? "#ef4444" : bdc.delta_na_pct < -0.005 ? "#22c55e" : "#9ca3af",
                   }}>
                     {bdc.delta_na_pct == null ? "—" : `${bdc.delta_na_pct >= 0 ? "+" : ""}${bdc.delta_na_pct.toFixed(2)}pp`}
                   </td>
@@ -542,7 +550,7 @@ export default function NonAccrualsPage() {
                   <div className="text-sm font-semibold" style={{ color: "#ef4444" }}>
                     ${g.fv_m.toFixed(1)}M FV
                   </div>
-                  <div className="text-xs" style={{ color: "#6b6b88" }}>${g.cost_m.toFixed(1)}M cost</div>
+                  <div className="text-xs" style={{ color: "var(--ink-4)" }}>${g.cost_m.toFixed(1)}M cost</div>
                 </div>
               </div>
             ))}
@@ -550,36 +558,33 @@ export default function NonAccrualsPage() {
         </div>
       )}
 
-      {/* Market news — hand-entered (data/market.ts). Items that state a
-          non-accrual status are left out: status comes from the filings only
-          (the Ivanti item named ARCC and FSK, whose filings say otherwise). */}
+      {/* Market news — hand-entered (data/market.ts), dated and labelled, with
+          no severity badges. Items that state a non-accrual status are left
+          out: status comes from the filings only (the Ivanti item named ARCC
+          and FSK, whose filings say otherwise). So are dealer quotes. */}
       <div className="rounded-xl border overflow-hidden" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
         <div className="px-5 py-4 border-b" style={{ borderColor: "#1e1e2e" }}>
           <h2 className="font-semibold text-white">Market news</h2>
           <p className="text-xs mt-0.5" style={{ color: "#8b8ba8" }}>
-            Hand-entered news items, not read from filings. Non-accrual status on this page comes only from the filings.
+            Hand-entered, not from filings. News items dated {fmtLongDay(newsFirst)} to {fmtLongDay(newsLast)},
+            typed in by hand in March 2026 and not updated since. Non-accrual status on this page comes only
+            from the filings.
           </p>
         </div>
         <div className="divide-y" style={{ borderColor: "#1a1a28" }}>
           {marketNews.map((alert, i) => (
             <div key={i} className="px-5 py-4">
-              <div className="flex items-start gap-3">
-                <div className="mt-0.5 flex-shrink-0">
-                  <AlertBadge severity={alert.severity} label />
-                </div>
-                <div>
-                  <div className="text-sm font-medium text-white mb-1">{alert.title}</div>
-                  <div className="text-sm leading-relaxed mb-2" style={{ color: "#9ca3af" }}>{alert.description}</div>
-                  <div className="text-xs" style={{ color: "#6b6b88" }}>
-                    {new Date(alert.date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
-                    {alert.bdc !== "Sector" && (
-                      <span className="ml-2 px-1.5 py-0.5 rounded text-xs" style={{ background: "rgba(99,102,241,0.12)", color: "#a5b4fc" }}>
-                        {alert.bdc}
-                      </span>
-                    )}
-                  </div>
-                </div>
+              <div className="flex flex-wrap items-center gap-2 mb-1 text-[11px]" style={{ color: "#8b8ba8" }}>
+                <time dateTime={alert.date} className="text-xs" style={{ color: "#d1d5db" }}>{fmtLongDay(alert.date)}</time>
+                <span className="px-1.5 py-0.5 rounded border" style={{ borderColor: "#2d2d45" }}>Hand-entered, not from filings</span>
+                {alert.bdc !== "Sector" && (
+                  <span className="px-1.5 py-0.5 rounded text-xs" style={{ background: "rgba(99,102,241,0.12)", color: "#a5b4fc" }}>
+                    {alert.bdc}
+                  </span>
+                )}
               </div>
+              <div className="text-sm font-medium text-white mb-1">{alert.title}</div>
+              <div className="text-sm leading-relaxed" style={{ color: "#9ca3af" }}>{alert.description}</div>
             </div>
           ))}
         </div>

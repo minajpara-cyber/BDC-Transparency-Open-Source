@@ -171,7 +171,7 @@ export default function NaQuartileTrend() {
                   x={firstUnrealised}
                   stroke="#6366f1" strokeDasharray="4 4"
                   label={{ value: "outcome not yet known", position: "insideTopRight",
-                           fill: "#6b6b88", fontSize: 10 }}
+                           fill: "var(--ink-4)", fontSize: 10 }}
                 />
               )}
               <XAxis
@@ -223,7 +223,7 @@ export default function NaQuartileTrend() {
           </ResponsiveContainer>
         </div>
 
-        <p className="text-xs mt-3" style={{ color: "#6b6b88" }}>
+        <p className="text-xs mt-3" style={{ color: "var(--ink-4)" }}>
           Each quarter&apos;s figures use only outcomes known at the time — the model is re-fitted
           on loans whose outcomes were already known — so this is what it would have said then (but for a
           loan&apos;s age, dated from all of its filings), not a fit to what later happened.{" "}

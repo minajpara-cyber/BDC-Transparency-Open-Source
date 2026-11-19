@@ -94,7 +94,7 @@ export default function BDCTimelineChart({ rows, modRows, ticker, hideCreditPane
     >
       <h2 className="font-semibold text-white mb-1">{ticker} portfolio size over time</h2>
       <p className="text-xs mb-4" style={{ color: "#8b8ba8" }}>
-        Amortized cost vs fair value (US$ billions) per quarter-end. Source: SEC EDGAR 10-K/10-Q SOI parsing.
+        Amortized cost vs fair value (US$ billions) per quarter-end. Source: the schedules of investments in its SEC 10-K and 10-Q filings.
       </p>
       <div style={{ width: "100%", height: 360 }}>
         <ResponsiveContainer>

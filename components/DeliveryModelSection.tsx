@@ -25,7 +25,7 @@ export default function DeliveryModelSection() {
 
   return (
     <section className="rounded-xl border p-5 mb-6" style={{ background: "#111118", borderColor: "#1e1e2e" }}>
-      <h2 className="font-semibold text-white mb-1">Delivery model × end-market (LLM dual-axis)</h2>
+      <h2 className="font-semibold text-white mb-1">Delivery model × end-market</h2>
       <p className="text-sm mb-4" style={{ color: "#9ca3af" }}>
         BDC filings give one muddy &quot;industry&quot; per loan. We add the axis they never provide — what the
         company <span className="text-white">is</span>{" "}(software vs services vs provider) — layered on the
@@ -74,9 +74,10 @@ export default function DeliveryModelSection() {
           </ResponsiveContainer>
         </div>
       </div>
-      <p className="text-xs mt-3" style={{ color: "#6b6b88" }}>
-        Delivery model is derived from a rule map over the cleaned industry plus an LLM override for the
-        software-hiding-in-a-vertical names the labels miss. Vertical = end-market the company serves.
+      <p className="text-xs mt-3" style={{ color: "var(--ink-4)" }}>
+        Delivery model comes from rules over the cleaned industry label, plus an AI model&apos;s call on
+        software companies that the labels file under another industry. Vertical = the end-market the
+        company serves.
       </p>
     </section>
   );

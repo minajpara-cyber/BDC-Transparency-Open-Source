@@ -78,22 +78,22 @@ export default function VintageDisclosedView() {
       </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
         <label className="text-xs text-gray-400">Cohort date basis
-          <select className="block w-full mt-1 p-2 rounded bg-gray-900 text-gray-200 border border-gray-700" value={basis} onChange={(e) => setBasis(e.target.value as typeof basis)}>
+          <select className="block w-full mt-1 p-2 rounded bg-gray-900 text-gray-200 border border-control-border" value={basis} onChange={(e) => setBasis(e.target.value as typeof basis)}>
             <option value="holder_acquisition">Holder acquisition</option><option value="first_observed">First observed (monitoring)</option>
           </select>
         </label>
         <label className="text-xs text-gray-400">Required follow-up horizon
-          <select className="block w-full mt-1 p-2 rounded bg-gray-900 text-gray-200 border border-gray-700" value={horizon} onChange={(e) => setHorizon(Number(e.target.value))}>
+          <select className="block w-full mt-1 p-2 rounded bg-gray-900 text-gray-200 border border-control-border" value={horizon} onChange={(e) => setHorizon(Number(e.target.value))}>
             {[4, 8, 12, 20].map((q) => <option key={q} value={q}>{q / 4} year{q === 4 ? "" : "s"} ({q} quarters)</option>)}
           </select>
         </label>
         <label className="text-xs text-gray-400">Debt scope
-          <select className="block w-full mt-1 p-2 rounded bg-gray-900 text-gray-200 border border-gray-700" value={scope} onChange={(e) => setScope(e.target.value as typeof scope)}>
+          <select className="block w-full mt-1 p-2 rounded bg-gray-900 text-gray-200 border border-control-border" value={scope} onChange={(e) => setScope(e.target.value as typeof scope)}>
             <option value="all">All identified funded debt</option><option value="first_lien">First lien</option>
           </select>
         </label>
         <label className="text-xs text-gray-400">Holder
-          <select className="block w-full mt-1 p-2 rounded bg-gray-900 text-gray-200 border border-gray-700" value={ticker} onChange={(e) => setTicker(e.target.value)}>
+          <select className="block w-full mt-1 p-2 rounded bg-gray-900 text-gray-200 border border-control-border" value={ticker} onChange={(e) => setTicker(e.target.value)}>
             <option value="industry">Pooled holders</option>{tickers.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
         </label>
@@ -123,7 +123,7 @@ export default function VintageDisclosedView() {
         {!cohorts.length && <p className="p-5 text-gray-400 text-sm">No eligible cohorts for these filters.</p>}
       </section>
       {detail && <section className="rounded-xl border overflow-hidden mt-6" style={panel}>
-        <div className="p-5"><div className="flex items-center gap-3"><h2 className="font-semibold text-white">Age-level evidence</h2><label className="text-xs text-gray-400">Cohort <select className="p-1 ml-2 rounded bg-gray-900 text-gray-200 border border-gray-700" value={detail.cohort_year} onChange={(e) => setSelectedYear(Number(e.target.value))}>{cohorts.map((c) => <option key={c.cohort_id} value={c.cohort_year}>{c.cohort_year}</option>)}</select></label></div>
+        <div className="p-5"><div className="flex items-center gap-3"><h2 className="font-semibold text-white">Age-level evidence</h2><label className="text-xs text-gray-400">Cohort <select className="p-1 ml-2 rounded bg-gray-900 text-gray-200 border border-control-border" value={detail.cohort_year} onChange={(e) => setSelectedYear(Number(e.target.value))}>{cohorts.map((c) => <option key={c.cohort_id} value={c.cohort_year}>{c.cohort_year}</option>)}</select></label></div>
           <p className="text-xs text-gray-400 mt-2">Fixed denominator: {detail.n_holdings.toLocaleString()} groups / {money(detail.entry_cost_b)} from {detail.n_issuers} holder{detail.n_issuers === 1 ? "" : "s"} ({detail.issuers.join(", ")}). Snapshot measures use only holdings observed at that age.</p></div>
         <div className="overflow-x-auto"><table className="w-full text-xs text-left">
           <thead className="text-gray-400"><tr>{["Age (quarters)", "Observed groups", "Observed initial cost", "NA lower", "NA upper", "Unresolved initial cost", "Snapshot cost", "Mark-covered cost", "Cost marked <90%", "Snapshot dates"].map((h) => <th key={h} className="p-3 whitespace-nowrap">{h}</th>)}</tr></thead>
@@ -139,7 +139,7 @@ export default function VintageDisclosedView() {
         <dl className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4 text-sm">
           {[["Known funded-debt cost", money(coverage.latest_funded_cost_b)], ["Holder-acquisition dated", money(coverage.acquisition_dated_cost_b)], ["Unknown/conflicting date", money(coverage.unknown_date_cost_b)], ["First seen in acquisition quarter", money(coverage.acquisition_inception_cost_b)], ["Observed after acquisition quarter", money(coverage.acquisition_late_entry_cost_b)], ["Ambiguous identity (overlapping)", money(coverage.ambiguous_identity_cost_b)]].map(([label, value]) => <div key={label}><dt className="text-xs text-gray-400">{label}</dt><dd className="text-white mt-1">{value}</dd></div>)}
         </dl>
-        <p className="text-xs text-gray-500 mt-4">{coverage.n_positions.toLocaleString()} current positions; {coverage.n_holdings.toLocaleString()} holding groups; {coverage.n_ambiguous_holdings.toLocaleString()} ambiguous groups; {coverage.n_date_conflicts.toLocaleString()} date conflicts. Ambiguous identity overlaps the dated and unknown categories; ambiguous groups are excluded from these cohort curves.</p>
+        <p className="text-xs text-ink-4 mt-4">{coverage.n_positions.toLocaleString()} current positions; {coverage.n_holdings.toLocaleString()} holding groups; {coverage.n_ambiguous_holdings.toLocaleString()} ambiguous groups; {coverage.n_date_conflicts.toLocaleString()} date conflicts. Ambiguous identity overlaps the dated and unknown categories; ambiguous groups are excluded from these cohort curves.</p>
       </section>}
       <DisclosedExposureTable />
       <p className="text-xs text-gray-400 mt-6">This view does not infer origination, bridge refinancings, assign defaults from exits or estimate losses. <Link href="/methodology#vintage" className="text-indigo-400 hover:underline">Vintage methodology</Link>.</p>

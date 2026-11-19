@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, AlertTriangle } from "lucide-react";
@@ -7,6 +8,7 @@ import { sponsors } from "@/data/sponsors_index";
 import { sponsorsHistory } from "@/data/sponsors_history";
 import { borrowers } from "@/data/borrowers_index";
 import { formatPikPublication, pikRangeText, sponsorPikPublication } from "@/lib/pikPublication";
+import { sponsorTitle } from "@/lib/routes";
 
 // Sponsors with fewer than this many attributed borrowers display a thin-
 // coverage banner — their headline metrics may reflect a single concentrated
@@ -26,6 +28,13 @@ interface PageProps {
 
 export async function generateStaticParams() {
   return sponsors.map((s) => ({ slug: s.sponsor_slug }));
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const s = sponsors.find((x) => x.sponsor_slug === slug);
+  if (!s) notFound();
+  return { title: sponsorTitle(s.sponsor) };
 }
 
 type SponsorCompany = { name: string; slug: string | null; fv: number; n_holders: number; tickers: string[] };
@@ -139,7 +148,7 @@ export default async function SponsorDetailPage({ params }: PageProps) {
           {pik.observationCoveragePct == null
             ? "PIK status not available for these positions"
             : `${pik.observationCoveragePct.toFixed(1)}% observed (${pikCounts.n_positions_pik_observed ?? 0} observed, ${pikCounts.n_positions_pik_unknown ?? 0} unknown; ${pikCounts.n_positions_pik_applicable ?? "—"} positions)`}
-          <div className="mt-0.5" style={{ color: "#6b6b88" }}>
+          <div className="mt-0.5" style={{ color: "var(--ink-4)" }}>
             Share of debt positions, not dollars.{pikRange ? ` If every unknown position pays PIK: ${pikRange}.` : ""}
           </div>
         </div>
@@ -227,6 +236,7 @@ export default async function SponsorDetailPage({ params }: PageProps) {
                     {b.slug ? (
                       <Link
                         href={`/borrowers/${b.slug}`}
+                        prefetch={false /* a long table: load a borrower page on click, not on scroll */}
                         className="text-sm font-medium text-white hover:text-indigo-400"
                       >
                         {b.name}
@@ -238,7 +248,7 @@ export default async function SponsorDetailPage({ params }: PageProps) {
                   <td className="px-4 py-3 text-xs" style={{ color: "#9ca3af" }}>{meta?.category || "—"}</td>
                   <td className="px-4 py-3 text-xs" style={{ color: "#9ca3af" }}>{meta?.segment || "—"}</td>
                   <td className="px-4 py-3 text-sm" style={{
-                    color: b.n_holders >= 3 ? "#ef4444" : b.n_holders === 2 ? "#a5b4fc" : "#6b6b88",
+                    color: b.n_holders >= 3 ? "#ef4444" : b.n_holders === 2 ? "#a5b4fc" : "var(--ink-4)",
                   }}>
                     {b.n_holders}
                   </td>

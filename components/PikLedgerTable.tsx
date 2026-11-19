@@ -108,24 +108,24 @@ export default function PikLedgerTable({ rows }: { rows: PikLedgerRow[] }) {
                     (r.statement_basis && r.statement_basis !== "gross" ? `\nstatement basis: ${r.statement_basis.replace(/_/g, " ")}` : "")}>
                   <Link href={`/bdcs/${r.ticker.toLowerCase()}`} className="hover:underline" style={{ color: "#a5b4fc" }}>{r.ticker}</Link>
                   {r.statement_basis && r.statement_basis !== "gross" && (
-                    <span className="ml-1 text-[10px]" style={{ color: "#6b6b88" }}>†</span>
+                    <span className="ml-1 text-[10px]" style={{ color: "var(--ink-4)" }}>†</span>
                   )}
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums text-white">{r.pik_accrued_m.toLocaleString(undefined, { maximumFractionDigits: 0 })}</td>
                 <td className="px-3 py-2 text-right tabular-nums" style={{ color: (r.pik_pct_nii_window ?? 0) >= 20 ? "#fcd34d" : "#d1d5db" }}>{pct(r.pik_pct_nii_window)}</td>
                 <td className="px-3 py-2 text-right tabular-nums font-semibold text-white" style={{ background: green(r.collected_pct, 60) }}>{pct(r.collected_pct)}</td>
-                <td className="px-3 py-2 text-right tabular-nums" style={{ color: "#6b6b88" }}>{pct(r.refinanced_pct)}</td>
+                <td className="px-3 py-2 text-right tabular-nums" style={{ color: "var(--ink-4)" }}>{pct(r.refinanced_pct)}</td>
                 <td className="px-3 py-2 text-right tabular-nums" style={{ color: "#d1d5db" }}>{pct(r.still_pik_pct)}</td>
                 <td className="px-3 py-2 text-right tabular-nums" style={{ color: "#9ca3af" }}>{pct(r.cured_pct)}</td>
-                <td className="px-3 py-2 text-right tabular-nums" style={{ color: (r.relabelled_pct ?? 0) > 0 ? "#9ca3af" : "#6b6b88" }}>{pct(r.relabelled_pct)}</td>
+                <td className="px-3 py-2 text-right tabular-nums" style={{ color: (r.relabelled_pct ?? 0) > 0 ? "#9ca3af" : "var(--ink-4)" }}>{pct(r.relabelled_pct)}</td>
                 <td className="px-3 py-2 text-right tabular-nums" style={{ background: red(r.in_book_impaired_pct, 30), color: "#e5e7eb" }}>{pct(r.in_book_impaired_pct)}</td>
-                <td className="px-3 py-2 text-right tabular-nums" style={{ color: (r.in_book_unknown_pct ?? 0) > 0 ? "#9ca3af" : "#6b6b88" }}>{pct(r.in_book_unknown_pct)}</td>
+                <td className="px-3 py-2 text-right tabular-nums" style={{ color: (r.in_book_unknown_pct ?? 0) > 0 ? "#9ca3af" : "var(--ink-4)" }}>{pct(r.in_book_unknown_pct)}</td>
                 <td className="px-3 py-2 text-right tabular-nums font-semibold" style={{ background: red(r.lost_pct, 15), color: "#e5e7eb" }}>{pct(r.lost_pct)}</td>
                 <td className="px-3 py-2 text-right tabular-nums" style={{ color: (r.unresolved_pct_book ?? 0) >= 5 ? "#fcd34d" : "#d1d5db" }}>{pct(r.unresolved_pct_book, 1)}</td>
                 <td className="px-3 py-2 text-right tabular-nums" style={{ color: (r.unresolved_x_nii ?? 0) >= 1 ? "#fcd34d" : "#d1d5db" }}>
                   {r.unresolved_x_nii == null ? "—" : `${r.unresolved_x_nii.toFixed(1)}y`}
                 </td>
-                <td className="px-3 py-2 text-right tabular-nums" style={{ color: (r.pik_window_observation_coverage_pct ?? 100) < 97 ? "#fcd34d" : "#6b6b88" }}>
+                <td className="px-3 py-2 text-right tabular-nums" style={{ color: (r.pik_window_observation_coverage_pct ?? 100) < 97 ? "#fcd34d" : "var(--ink-4)" }}>
                   {pct(r.pik_window_observation_coverage_pct, 1)}
                 </td>
               </tr>
@@ -133,7 +133,7 @@ export default function PikLedgerTable({ rows }: { rows: PikLedgerRow[] }) {
           </tbody>
         </table>
       </div>
-      <div className="px-4 py-3 border-t text-xs" style={{ borderColor: "#1e1e2e", color: "#6b6b88" }}>
+      <div className="px-4 py-3 border-t text-xs" style={{ borderColor: "#1e1e2e", color: "var(--ink-4)" }}>
         Collected + still PIK + cured + relabelled + impaired + status unknown + lost = 100% of the PIK booked;
         &quot;of which refinanced&quot; is the part of Collected that was rolled into a new loan at the same BDC. Still
         PIK, cured, relabelled and impaired are what the latest schedule shows; relabelled is PIK equity whose cost
