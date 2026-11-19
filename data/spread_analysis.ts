@@ -339,6 +339,7 @@ export const spreadAnalysis: SpreadRow[] = [
   {"ticker": "GBDC", "period_end": "2025-12-31", "avg_spread_book_bps": 531, "avg_spread_new_bps": 493, "avg_spread_exit_bps": 552, "n_positions_priced": 1131, "n_new": 76, "n_exit": 102, "n_bdcs": null},
   {"ticker": "GBDC", "period_end": "2026-03-31", "avg_spread_book_bps": 529, "avg_spread_new_bps": 532, "avg_spread_exit_bps": 536, "n_positions_priced": 1145, "n_new": 63, "n_exit": 85, "n_bdcs": null},
   {"ticker": "GBDC", "period_end": "2026-06-30", "avg_spread_book_bps": 527, "avg_spread_new_bps": 609, "avg_spread_exit_bps": 612, "n_positions_priced": 1180, "n_new": 83, "n_exit": 84, "n_bdcs": null},
+  {"ticker": "GBDC", "period_end": "2026-09-30", "avg_spread_book_bps": 528, "avg_spread_new_bps": 616, "avg_spread_exit_bps": 545, "n_positions_priced": 1160, "n_new": 54, "n_exit": 104, "n_bdcs": null},
   {"ticker": "HTGC", "period_end": "2016-12-31", "avg_spread_book_bps": 815, "avg_spread_new_bps": null, "avg_spread_exit_bps": null, "n_positions_priced": 98, "n_new": 0, "n_exit": 0, "n_bdcs": null},
   {"ticker": "HTGC", "period_end": "2017-03-31", "avg_spread_book_bps": 828, "avg_spread_new_bps": 852, "avg_spread_exit_bps": 690, "n_positions_priced": 98, "n_new": 9, "n_exit": 11, "n_bdcs": null},
   {"ticker": "HTGC", "period_end": "2017-06-30", "avg_spread_book_bps": 821, "avg_spread_new_bps": 753, "avg_spread_exit_bps": 791, "n_positions_priced": 92, "n_new": 11, "n_exit": 20, "n_bdcs": null},
@@ -610,7 +611,8 @@ export const spreadAnalysis: SpreadRow[] = [
   {"ticker": "OCSL", "period_end": "2025-09-30", "avg_spread_book_bps": 584, "avg_spread_new_bps": 572, "avg_spread_exit_bps": 733, "n_positions_priced": 195, "n_new": 26, "n_exit": 34, "n_bdcs": null},
   {"ticker": "OCSL", "period_end": "2025-12-31", "avg_spread_book_bps": 572, "avg_spread_new_bps": 538, "avg_spread_exit_bps": 700, "n_positions_priced": 234, "n_new": 40, "n_exit": 7, "n_bdcs": null},
   {"ticker": "OCSL", "period_end": "2026-03-31", "avg_spread_book_bps": 570, "avg_spread_new_bps": 565, "avg_spread_exit_bps": 572, "n_positions_priced": 227, "n_new": 15, "n_exit": 25, "n_bdcs": null},
-  {"ticker": "OCSL", "period_end": "2026-06-30", "avg_spread_book_bps": 558, "avg_spread_new_bps": 518, "avg_spread_exit_bps": 618, "n_positions_priced": 227, "n_new": 17, "n_exit": 23, "n_bdcs": null},
+  {"ticker": "OCSL", "period_end": "2026-06-30", "avg_spread_book_bps": 558, "avg_spread_new_bps": 518, "avg_spread_exit_bps": 619, "n_positions_priced": 227, "n_new": 17, "n_exit": 22, "n_bdcs": null},
+  {"ticker": "OCSL", "period_end": "2026-09-30", "avg_spread_book_bps": 553, "avg_spread_new_bps": 573, "avg_spread_exit_bps": 620, "n_positions_priced": 226, "n_new": 11, "n_exit": 13, "n_bdcs": null},
   {"ticker": "OTF", "period_end": "2018-09-30", "avg_spread_book_bps": null, "avg_spread_new_bps": null, "avg_spread_exit_bps": null, "n_positions_priced": 2, "n_new": 0, "n_exit": 0, "n_bdcs": null},
   {"ticker": "OTF", "period_end": "2018-12-31", "avg_spread_book_bps": null, "avg_spread_new_bps": null, "avg_spread_exit_bps": null, "n_positions_priced": 7, "n_new": 0, "n_exit": 0, "n_bdcs": null},
   {"ticker": "OTF", "period_end": "2019-03-31", "avg_spread_book_bps": null, "avg_spread_new_bps": null, "avg_spread_exit_bps": null, "n_positions_priced": 15, "n_new": 0, "n_exit": 0, "n_bdcs": null},
@@ -717,6 +719,6 @@ export const spreadAnalysis: SpreadRow[] = [
   {"ticker": "industry", "period_end": "2025-09-30", "avg_spread_book_bps": 515, "avg_spread_new_bps": 484, "avg_spread_exit_bps": 532, "n_positions_priced": 8334, "n_new": 798, "n_exit": 709, "n_bdcs": 19},
   {"ticker": "industry", "period_end": "2025-12-31", "avg_spread_book_bps": 508, "avg_spread_new_bps": 477, "avg_spread_exit_bps": 521, "n_positions_priced": 8550, "n_new": 895, "n_exit": 882, "n_bdcs": 19},
   {"ticker": "industry", "period_end": "2026-03-31", "avg_spread_book_bps": 507, "avg_spread_new_bps": 486, "avg_spread_exit_bps": 497, "n_positions_priced": 8607, "n_new": 543, "n_exit": 653, "n_bdcs": 19},
-  {"ticker": "industry", "period_end": "2026-06-30", "avg_spread_book_bps": 510, "avg_spread_new_bps": 508, "avg_spread_exit_bps": 516, "n_positions_priced": 8688, "n_new": 535, "n_exit": 650, "n_bdcs": 19},
-  {"ticker": "industry", "period_end": "2026-09-30", "avg_spread_book_bps": 509, "avg_spread_new_bps": 493, "avg_spread_exit_bps": 495, "n_positions_priced": 7097, "n_new": 390, "n_exit": 566, "n_bdcs": 17}
+  {"ticker": "industry", "period_end": "2026-06-30", "avg_spread_book_bps": 510, "avg_spread_new_bps": 508, "avg_spread_exit_bps": 516, "n_positions_priced": 8688, "n_new": 535, "n_exit": 649, "n_bdcs": 19},
+  {"ticker": "industry", "period_end": "2026-09-30", "avg_spread_book_bps": 510, "avg_spread_new_bps": 496, "avg_spread_exit_bps": 498, "n_positions_priced": 8483, "n_new": 455, "n_exit": 683, "n_bdcs": 19}
 ];

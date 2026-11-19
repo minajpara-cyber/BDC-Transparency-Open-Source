@@ -3,7 +3,7 @@ export const siteMeta = {
   "latest_period": "2026-09-30",
   "latest_quarter": "2026 Q3",
   "n_bdcs": 19,
-  "n_filings": 640,
+  "n_filings": 642,
   "dataset_periods": {
     "core": {
       "first_period": "2014-09-30",
@@ -24,19 +24,19 @@ export const siteMeta = {
     "CCAP": "2026-09-30",
     "CGBD": "2026-09-30",
     "FSK": "2026-09-30",
-    "GBDC": "2026-06-30",
+    "GBDC": "2026-09-30",
     "HTGC": "2026-09-30",
     "MAIN": "2026-09-30",
     "MFIC": "2026-09-30",
     "NMFC": "2026-09-30",
     "OBDC": "2026-09-30",
     "OCIC": "2026-09-30",
-    "OCSL": "2026-06-30",
+    "OCSL": "2026-09-30",
     "OTF": "2026-09-30",
     "TSLX": "2026-09-30"
   },
-  "release_id": "bdc-0e3f215da21cc8cc79b7330d",
-  "generated_at": "2026-11-13",
-  "checked_at": "2026-11-13T15:43:17-05:00",
+  "release_id": "bdc-01972ebad86588bf8e4d8efb",
+  "generated_at": "2026-11-18",
+  "checked_at": "2026-11-18T23:42:03-05:00",
   "validation_scope": "Automated consistency checks: data files well-formed and consistent, database invariants, and each BDC's latest book against the filing's reported total investments. Not an independent audit of every loan or event."
 };
