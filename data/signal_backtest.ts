@@ -16,7 +16,7 @@ export interface BacktestRow {
   lift_bad: number | null; lift_na: number | null;
 }
 export const signalBacktest: BacktestRow[] = [
-  {"signal": "ALL (base rate)", "n": 133632, "rate_bad": 5.1, "rate_na": 2.3, "lift_bad": 1.0, "lift_na": 1.0},
+  {"signal": "ALL (base rate)", "n": 133646, "rate_bad": 5.1, "rate_na": 2.3, "lift_bad": 1.0, "lift_na": 1.0},
   {"signal": "mark < 90c", "n": 7385, "rate_bad": 45.8, "rate_na": 17.5, "lift_bad": 9.0, "lift_na": 7.5},
   {"signal": "mark < 80c", "n": 2392, "rate_bad": 74.7, "rate_na": 26.3, "lift_bad": 14.6, "lift_na": 11.2},
   {"signal": "mark falling ≥3pt QoQ", "n": 6344, "rate_bad": 31.0, "rate_na": 13.6, "lift_bad": 6.1, "lift_na": 5.8},
@@ -43,14 +43,14 @@ export const signalBacktestMeta = {
   "coverage_floor": "2018-01-01",
   "label_policy": "unknown_status_windows_excluded",
   "label_note": "A position counts as not going non-accrual only when its BDC's status was observed in the start quarter and in all four following quarters. Positions whose borrower was already non-accrual at the same BDC in the start quarter are left out.",
-  "n_candidates": 134657,
-  "n_scored": 133632,
+  "n_candidates": 134671,
+  "n_scored": 133646,
   "n_excluded_unknown_start": 0,
   "n_excluded_borrower_already_na": 725,
   "n_excluded_unknown_outcome": 300,
   "severe_pik_type_lift_by_period": {
     "to_2023": {
-      "n": 81735,
+      "n": 81738,
       "base_rate_na": 2.06,
       "types": {
         "by_design": {
@@ -76,7 +76,7 @@ export const signalBacktestMeta = {
       }
     },
     "from_2024": {
-      "n": 51897,
+      "n": 51908,
       "base_rate_na": 2.79,
       "types": {
         "by_design": {
@@ -103,6 +103,6 @@ export const signalBacktestMeta = {
     }
   },
   "tier_calibrated_from": "2023-06-30",
-  "n_tier_rows": 69668,
+  "n_tier_rows": 69679,
   "tier_base_rate_na": 2.7
 } as const;
