@@ -810,7 +810,8 @@ export default function WatchlistPage() {
           the par); its revolver or delayed draw would price 5¢ or more below the borrower&apos;s other loans, so its par is
           not its drawn par; its par is more than fifty times cost, or more than twice cost on a loan that is neither on
           non-accrual nor paying PIK and is valued near its cost; its cost is more than 1.06× par (1.35× for a
-          par converted from another currency); or it is marked above 150¢. A written-down or restructured loan
+          par converted from another currency, 1.45× at RWAY, whose cost includes the end-of-term payment it
+          accrues); or it is marked above 150¢. A written-down or restructured loan
           keeps its own low mark. The same loan is followed quarter to quarter through extensions and
           label changes; that matching is automated, so treat a signal as a prompt to look, not proof of an
           amendment or default. Loans already on non-accrual, loans marked below 2¢, equity and CLO / structured /

@@ -9,6 +9,9 @@ interface AccuracyCountNote {
 // data/accuracy_audit.ts, which bdc_inventory/scripts/accuracy_goldens.py writes
 // on each rebuild by re-checking the hand-audited golden set (280 positions read
 // cell by cell against their filings) against the data the site publishes.
+// The sample's BDC count is stated as its own ("spread across 19 BDCs"), not as
+// "all": RWAY, parsed since 2026-12-18, joined after the 2026-10-01 sample was
+// drawn, so "all 19" would have read as every BDC the site now parses.
 
 
 /** A share as a percent; never rounds a miss up to a full hundred or a hit down to zero. */
@@ -69,7 +72,7 @@ export default function AccuracyAudit() {
   return (
     <div className="rounded-xl border p-5 text-sm space-y-4" style={{ background: "#111118", borderColor: "#1e1e2e", color: "#d1d5db" }}>
       <p>
-        {`On ${longDate(a.audited_on)} we took ${a.positions} positions — spread across all ${a.bdcs} BDCs and every filing format from ${a.sample_first_period.slice(0, 4)} to ${quarter(a.sample_last_period)}, in ${a.filings} different filings — and checked each one, cell by cell, against the 10-K or 10-Q it came from. Where the filing's value is unambiguous we kept it as a fixed answer key (the "golden set"). Every rebuild of the data re-checks those ${a.values_checked.toLocaleString("en-US")} filing values against what this site shows; the latest check, on ${longDate(a.checked_on)}, found ${a.values_correct.toLocaleString("en-US")} of them right (${pct(nowPct)}).`}
+        {`On ${longDate(a.audited_on)} we took ${a.positions} positions — spread across ${a.bdcs} BDCs and every filing format they used from ${a.sample_first_period.slice(0, 4)} to ${quarter(a.sample_last_period)}, in ${a.filings} different filings — and checked each one, cell by cell, against the 10-K or 10-Q it came from. Where the filing's value is unambiguous we kept it as a fixed answer key (the "golden set"). Every rebuild of the data re-checks those ${a.values_checked.toLocaleString("en-US")} filing values against what this site shows; the latest check, on ${longDate(a.checked_on)}, found ${a.values_correct.toLocaleString("en-US")} of them right (${pct(nowPct)}).`}
       </p>
       <p>{headline()}</p>
 

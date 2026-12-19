@@ -17,6 +17,13 @@ export const COVERAGE_CAVEATS: CoverageCaveat[] = [
   { ticker: "BCRED", until: "2024-08-31", reason: "BCRED adopted XBRL tagging in Nov 2024; older filings not parsed" },
   { ticker: "OCIC",  until: "2022-05-31", reason: "OCIC pre-XBRL filings not parsed" },
   { ticker: "ADS",   until: "2022-08-31", reason: "ADS modern XBRL parser only covers 2022-11 onward" },
+  // RWAY (parsed since 2026-12-18): only the one schedule layout used from the
+  // 2022-12-31 book (10-K filed 2023-03-02) on is parsed. Its older books
+  // (2017-06..2022-09: whole dollars, split headers, terms inside the
+  // description) are not, so any such quarter that reaches the data — e.g. the
+  // 2021-12-31 comparative printed in that first 10-K — stays out of the
+  // industry aggregates.
+  { ticker: "RWAY",  until: "2022-11-30", reason: "RWAY schedules parsed from 2022-12-31 on; older layouts not parsed yet" },
 ];
 
 export function isReliable(ticker: string, period_end: string): boolean {
@@ -26,8 +33,12 @@ export function isReliable(ticker: string, period_end: string): boolean {
   return true;
 }
 
-// The 19 BDCs whose SOIs we parse from EDGAR.
+// The BDCs whose SOIs we parse from EDGAR (bdc_inventory scripts/config.py).
+// Nothing imports this set (checked 2026-12-18 across the site and the
+// pipeline's tests): the pages count parsed BDCs from the data
+// (data/site_meta.ts n_bdcs). It is kept in step with config.py so a future
+// reader does not trust a stale list; RWAY joined on 2026-12-18 (20 BDCs).
 export const COVERED_TICKERS = new Set<string>([
   "ADS", "ARCC", "ASIF", "BBDC", "BCRED", "BXSL", "CCAP", "CGBD", "FSK", "GBDC",
-  "HTGC", "MAIN", "MFIC", "NMFC", "OBDC", "OCIC", "OCSL", "OTF", "TSLX",
+  "HTGC", "MAIN", "MFIC", "NMFC", "OBDC", "OCIC", "OCSL", "OTF", "RWAY", "TSLX",
 ]);

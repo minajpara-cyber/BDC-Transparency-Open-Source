@@ -126,6 +126,10 @@ locally (lint, build, and the checks noted per item) rather than in CI.
    same colour on every chart; one benchmark name and style; `lib/format.ts` as
    the only number/date formatter (about 42 local formatters today). Check: no
    hex literals for themed colours in components; no local formatters left.
+   The palette must cover 20 BDCs (RWAY joined the parsed set on 2026-12-18),
+   so a 19-colour palette is one short; take the ticker list from the data
+   (site meta `issuer_latest_periods`), not a hand-typed list, so the next
+   BDC added gets a colour too.
 3. **One standard table.** One `DataTable` used site-wide: `aria-sort`, button
    headers, working sticky headers, nulls sorted last, row headers, an
    announced row count. Check: no `<th onClick>` left.

@@ -698,6 +698,55 @@ export const bdcs: BDC[] = [
     aum: 10,
     slug: "slrc",
   },
+  // RWAY joined the parsed BDCs on 2026-12-18 (schedules of investments from
+  // 2022-12-31 on; earlier books not parsed yet). The figures below are the
+  // fallback shown only if no parsed quarter survives; every one is the
+  // December 31, 2025 figure in the RWAY 10-K filed 2026-03-12, the date
+  // CATALOG_AS_OF_LABEL (Mar 2026) puts on them:
+  //   totalAssets 0.96 / NAV 13.42 a share / fair value 0.93: balance sheet
+  //     (total assets $960,114k, NAV per share $13.42, investments $927,402k)
+  //   portfolioCompanies 56: as of December 31, 2025, investments in 56 companies
+  //   softwareExposure 35.0 / techExposure 42.9: GICS industry table at fair
+  //     value (Application Software $226,692k + Systems Software $97,823k, plus
+  //     Technology Hardware & Equipment $72,922k for tech) / $927,402k
+  //   nonAccrualRate 0.5: the one loan on non-accrual (Mingle Healthcare, cost
+  //     $4,757k) / investments at cost $979,430k, the at-cost basis of this site
+  //   pikRate 11.8: 11.8% of total investment income in 2025 was non-cash PIK
+  //     interest, the only PIK share the 10-K prints
+  //   topSectors: the four largest GICS industries in that table
+  //   founded 2015: a Maryland corporation formed on August 31, 2015
+  // No price, price-to-NAV or yield: the filings print no single share price,
+  // and the page shows the live price from data/pnav.ts. No aum: the filings
+  // give no assets-under-management figure for the adviser. The former name
+  // GSV Growth Credit Fund Inc. is from the SEC EDGAR former-names record for
+  // CIK 1653384 (filings under it 2015-12-09 to 2017-05-08); the 10-K gives the
+  // 2021 rename from Runway Growth Credit Fund Inc., the IPO (trading from
+  // October 21, 2021), the BC Partners purchase of the adviser (January 30,
+  // 2025) and no public market for the shares before the IPO; the 10-Q filed
+  // 2026-11-05 gives the SWK Holdings acquisition (completed April 6, 2026).
+  // (No quote marks in this comment: scripts/30 walks this array as text.)
+  {
+    ticker: "RWAY",
+    name: "Runway Growth Finance Corp.",
+    manager: "Runway (BC Partners)",
+    type: "Traded",
+    totalAssets: 0.96,
+    nav: 13.42,
+    navPerShare: 13.42,
+    softwareExposure: 35.0,
+    techExposure: 42.9,
+    portfolioCompanies: 56,
+    portfolioFairValue: 0.93,
+    nonAccrualRate: 0.5,
+    pikRate: 11.8,
+    focus: "Venture & Growth-Stage Senior Secured Lending",
+    description:
+      "Runway Growth Finance Corp. (RWAY) makes senior secured loans, typically with warrants or other equity, to late- and growth-stage companies already backed by venture capital or private equity firms, mainly in technology, healthcare, business services and financial services. Formed in 2015 as GSV Growth Credit Fund Inc. and later renamed Runway Growth Credit Fund Inc., it had no public market for its shares until its October 2021 Nasdaq IPO, two months after taking its current name. Its adviser, Runway Growth Capital LLC, has been majority-owned by a fund advised by BC Partners since January 2025, and on April 6, 2026 RWAY completed its acquisition of SWK Holdings, a life-science specialty finance company, adding SWK's healthcare and life-sciences investments. Credit metrics here are parsed from its schedules of investments from December 31, 2022 on; earlier books are not parsed yet.",
+    topSectors: ["Application Software", "Health Care Equipment & Services", "Commercial & Professional Services", "Systems Software"],
+    loanType: "Senior Secured Term Loans, Warrants",
+    founded: 2015,
+    slug: "rway",
+  },
   // Non-Traded BDCs
   {
     ticker: "BCRED",

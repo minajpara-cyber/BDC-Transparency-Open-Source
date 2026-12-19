@@ -27,6 +27,9 @@ import { pikCascade, type PIKCascadeRow } from "@/data/pik_cascade";
 import { sectorCredit } from "@/data/sector_credit";
 import { macroContext } from "@/data/macro_context";
 import { sponsors } from "@/data/sponsors_index";
+// The sponsor table's "across all N BDCs" is the release's own count (it read
+// a hand-typed 19 until RWAY made 20 on 2026-12-18).
+import { siteMeta } from "@/data/site_meta";
 import { creditPikPublication, formatPikPublication, pikRangeText, sponsorPikPublication } from "@/lib/pikPublication";
 import { SEVERE_DEFINITION, SEVERE_PIK_TYPE_SERIES, severePikTypePoint, severeTypeList } from "@/lib/pikOrigin";
 import { joinList } from "@/lib/joinList";
@@ -88,6 +91,12 @@ const COVERAGE_CAVEATS: Array<{
   // scripts/74_fix_otf_pik_columns.py (51-col layout 2023-Q3 → 2024-Q4)
   // and scripts/75_fix_otf_48col_pik.py (48-col layout 2023-Q1/Q2 + 2025).
   // OTF PIK / mod data is now structurally correct across all quarters.
+  // RWAY (parsed since 2026-12-18) is read only from its 2022-12-31 book on;
+  // its older layouts are not parsed. Should any earlier quarter reach the
+  // data (e.g. the 2021-12-31 comparative in its first parsed 10-K), it is
+  // muted and kept out of the industry lines, as in lib/reliability.ts.
+  { ticker: "RWAY", until: "2022-11-30", metrics: ["mark", "na", "pik"],
+    reason: "RWAY schedules parsed from 2022-12-31 on; older layouts not parsed yet" },
 ];
 
 // Drop BDC-quarter rows with too few positions from industry aggregates and
@@ -1430,7 +1439,7 @@ export default function CreditPage({
             <div className="px-5 py-4 flex items-start justify-between gap-3">
               <p className="text-xs flex-1" style={{ color: "#8b8ba8" }}>
                 For each PE sponsor in our mapping, every borrower we&apos;ve attributed to that
-                sponsor — across all 19 BDCs — rolled up into a single credit snapshot. Sponsors
+                sponsor — across all {siteMeta.n_bdcs}{" "}BDCs — rolled up into a single credit snapshot. Sponsors
                 with fewer than 30 positions across the universe are excluded as too thin a sample.
                 Percentages are position-count weighted (not dollar-weighted) so a single mega-deal
                 doesn&apos;t dominate, and count loans only (equity and preferred stakes are left out). Below
