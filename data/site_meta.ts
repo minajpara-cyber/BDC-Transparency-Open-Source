@@ -2,8 +2,8 @@
 export const siteMeta = {
   "latest_period": "2026-09-30",
   "latest_quarter": "2026 Q3",
-  "n_bdcs": 19,
-  "n_filings": 642,
+  "n_bdcs": 20,
+  "n_filings": 658,
   "dataset_periods": {
     "core": {
       "first_period": "2014-09-30",
@@ -33,10 +33,11 @@ export const siteMeta = {
     "OCIC": "2026-09-30",
     "OCSL": "2026-09-30",
     "OTF": "2026-09-30",
+    "RWAY": "2026-09-30",
     "TSLX": "2026-09-30"
   },
-  "release_id": "bdc-9bf5fda0363d7b53410f58dc",
+  "release_id": "bdc-a602a18164d13f50af57db63",
   "generated_at": "2026-12-20",
-  "checked_at": "2026-12-20T11:40:50-05:00",
+  "checked_at": "2026-12-20T14:07:29-05:00",
   "validation_scope": "Automated consistency checks: data files well-formed and consistent, database invariants, and each BDC's latest book against the filing's reported total investments. Not an independent audit of every loan or event."
 };

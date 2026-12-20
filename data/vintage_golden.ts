@@ -17,20 +17,20 @@ export const vintageGolden = {
   "n_reference_rows_unmatched": 6,
   "n_conflicting_loans_excluded": 15,
   "overall": {
-    "n": 569,
+    "n": 570,
     "exact": 351,
     "within_1y": 400,
-    "pct_within_1y": 70.3,
-    "mean_err_years": 0.26,
-    "mae_years": 1.28
+    "pct_within_1y": 70.2,
+    "mean_err_years": 0.27,
+    "mae_years": 1.29
   },
   "high_conf": {
-    "n": 448,
+    "n": 449,
     "exact": 287,
     "within_1y": 322,
-    "pct_within_1y": 71.9,
-    "mean_err_years": 0.41,
-    "mae_years": 1.23
+    "pct_within_1y": 71.7,
+    "mean_err_years": 0.42,
+    "mae_years": 1.24
   },
   "by_bucket": {
     "borrowed": {
@@ -50,12 +50,12 @@ export const vintageGolden = {
       "mae_years": 0.56
     },
     "disclosed": {
-      "n": 171,
+      "n": 172,
       "exact": 104,
       "within_1y": 114,
-      "pct_within_1y": 66.7,
-      "mean_err_years": 0.19,
-      "mae_years": 1.44
+      "pct_within_1y": 66.3,
+      "mean_err_years": 0.22,
+      "mae_years": 1.47
     },
     "first_seen": {
       "n": 161,
@@ -124,12 +124,12 @@ export const vintageGolden = {
       "mae_years": 0.0
     },
     "own_acq": {
-      "n": 171,
+      "n": 172,
       "exact": 104,
       "within_1y": 114,
-      "pct_within_1y": 66.7,
-      "mean_err_years": 0.19,
-      "mae_years": 1.44
+      "pct_within_1y": 66.3,
+      "mean_err_years": 0.22,
+      "mae_years": 1.47
     },
     "reborn_holder_first": {
       "n": 1,
@@ -366,38 +366,38 @@ export const vintageGolden = {
   },
   "holdout": {
     "truth": "the holder's own disclosed date, hidden from the waterfall with the dates its adviser family printed",
-    "n_scored": 5430,
+    "n_scored": 5498,
     "undated_pct": 0.0,
     "overall": {
-      "n": 5429,
-      "cost_b": 155.8,
-      "exact_pct": 83.2,
-      "within_1y_pct": 91.9,
-      "exact_cost_pct": 88.9,
-      "within_1y_cost_pct": 94.7,
-      "mean_err_years": -0.04,
-      "mae_years": 0.35
+      "n": 5497,
+      "cost_b": 157.5,
+      "exact_pct": 82.5,
+      "within_1y_pct": 91.6,
+      "exact_cost_pct": 88.2,
+      "within_1y_cost_pct": 94.5,
+      "mean_err_years": -0.05,
+      "mae_years": 0.36
     },
     "by_source": {
       "first_obs_elsewhere": {
-        "n": 242,
+        "n": 243,
         "cost_b": 1.8,
-        "exact_pct": 45.0,
-        "within_1y_pct": 75.6,
-        "exact_cost_pct": 37.8,
-        "within_1y_cost_pct": 78.6,
+        "exact_pct": 44.9,
+        "within_1y_pct": 75.7,
+        "exact_cost_pct": 37.2,
+        "within_1y_cost_pct": 78.9,
         "mean_err_years": -0.63,
         "mae_years": 0.96
       },
       "first_obs_reliable": {
-        "n": 3433,
-        "cost_b": 108.6,
+        "n": 3455,
+        "cost_b": 109.0,
         "exact_pct": 92.5,
         "within_1y_pct": 95.7,
         "exact_cost_pct": 94.2,
         "within_1y_cost_pct": 96.2,
         "mean_err_years": 0.18,
-        "mae_years": 0.18
+        "mae_years": 0.19
       },
       "holder_first": {
         "n": 350,
@@ -420,20 +420,20 @@ export const vintageGolden = {
         "mae_years": 0.29
       },
       "tenor_model": {
-        "n": 665,
-        "cost_b": 13.5,
-        "exact_pct": 51.9,
-        "within_1y_pct": 83.3,
-        "exact_cost_pct": 51.1,
-        "within_1y_cost_pct": 86.8,
-        "mean_err_years": -0.5,
-        "mae_years": 0.8
+        "n": 708,
+        "cost_b": 14.7,
+        "exact_pct": 48.7,
+        "within_1y_pct": 81.5,
+        "exact_cost_pct": 46.9,
+        "within_1y_cost_pct": 84.6,
+        "mean_err_years": -0.56,
+        "mae_years": 0.85
       },
       "xbdc_borrow": {
-        "n": 728,
+        "n": 730,
         "cost_b": 29.3,
         "exact_pct": 89.7,
-        "within_1y_pct": 93.5,
+        "within_1y_pct": 93.6,
         "exact_cost_pct": 93.5,
         "within_1y_cost_pct": 96.8,
         "mean_err_years": -0.13,
@@ -451,9 +451,9 @@ export const vintageGolden = {
       }
     },
     "order": {
-      "n": 718,
+      "n": 720,
       "first_sighting": {
-        "n": 718,
+        "n": 720,
         "cost_b": 28.6,
         "exact_pct": 87.5,
         "within_1y_pct": 92.8,
@@ -463,7 +463,7 @@ export const vintageGolden = {
         "mae_years": 0.26
       },
       "peer_date": {
-        "n": 718,
+        "n": 720,
         "cost_b": 28.6,
         "exact_pct": 85.4,
         "within_1y_pct": 90.0,

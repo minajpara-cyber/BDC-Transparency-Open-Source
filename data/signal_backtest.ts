@@ -16,24 +16,24 @@ export interface BacktestRow {
   lift_bad: number | null; lift_na: number | null;
 }
 export const signalBacktest: BacktestRow[] = [
-  {"signal": "ALL (base rate)", "n": 133646, "rate_bad": 5.1, "rate_na": 2.3, "lift_bad": 1.0, "lift_na": 1.0},
-  {"signal": "mark < 90c", "n": 7385, "rate_bad": 45.8, "rate_na": 17.5, "lift_bad": 9.0, "lift_na": 7.5},
-  {"signal": "mark < 80c", "n": 2392, "rate_bad": 74.7, "rate_na": 26.3, "lift_bad": 14.6, "lift_na": 11.2},
-  {"signal": "mark falling ≥3pt QoQ", "n": 6344, "rate_bad": 31.0, "rate_na": 13.6, "lift_bad": 6.1, "lift_na": 5.8},
-  {"signal": "falling 2 quarters", "n": 1027, "rate_bad": 59.0, "rate_na": 25.0, "lift_bad": 11.6, "lift_na": 10.7},
-  {"signal": "cash→PIK flip", "n": 1328, "rate_bad": 24.8, "rate_na": 14.3, "lift_bad": 4.9, "lift_na": 6.1},
-  {"signal": "PIK severe", "n": 5207, "rate_bad": 17.0, "rate_na": 11.4, "lift_bad": 3.3, "lift_na": 4.9},
+  {"signal": "ALL (base rate)", "n": 134066, "rate_bad": 5.1, "rate_na": 2.4, "lift_bad": 1.0, "lift_na": 1.0},
+  {"signal": "mark < 90c", "n": 7417, "rate_bad": 45.8, "rate_na": 17.6, "lift_bad": 9.0, "lift_na": 7.5},
+  {"signal": "mark < 80c", "n": 2399, "rate_bad": 74.8, "rate_na": 26.6, "lift_bad": 14.6, "lift_na": 11.3},
+  {"signal": "mark falling ≥3pt QoQ", "n": 6356, "rate_bad": 31.0, "rate_na": 13.6, "lift_bad": 6.1, "lift_na": 5.8},
+  {"signal": "falling 2 quarters", "n": 1028, "rate_bad": 59.0, "rate_na": 25.1, "lift_bad": 11.6, "lift_na": 10.7},
+  {"signal": "cash→PIK flip", "n": 1330, "rate_bad": 24.7, "rate_na": 14.3, "lift_bad": 4.8, "lift_na": 6.1},
+  {"signal": "PIK severe", "n": 5238, "rate_bad": 17.2, "rate_na": 11.6, "lift_bad": 3.4, "lift_na": 4.9},
   {"signal": "PIK severe (by design: convertible)", "n": 62, "rate_bad": 3.2, "rate_na": 0.0, "lift_bad": 0.6, "lift_na": 0.0},
-  {"signal": "PIK severe (already PIK when first seen)", "n": 2958, "rate_bad": 9.3, "rate_na": 6.5, "lift_bad": 1.8, "lift_na": 2.8},
-  {"signal": "PIK severe (switched from cash)", "n": 1643, "rate_bad": 32.4, "rate_na": 20.9, "lift_bad": 6.4, "lift_na": 8.9},
+  {"signal": "PIK severe (already PIK when first seen)", "n": 2985, "rate_bad": 9.7, "rate_na": 6.9, "lift_bad": 1.9, "lift_na": 2.9},
+  {"signal": "PIK severe (switched from cash)", "n": 1647, "rate_bad": 32.4, "rate_na": 20.8, "lift_bad": 6.3, "lift_na": 8.9},
   {"signal": "PIK severe (history unclear)", "n": 544, "rate_bad": 13.8, "rate_na": 10.7, "lift_bad": 2.7, "lift_na": 4.5},
-  {"signal": "amend-and-extend", "n": 6454, "rate_bad": 6.5, "rate_na": 3.5, "lift_bad": 1.3, "lift_na": 1.5},
-  {"signal": "spread cut", "n": 5694, "rate_bad": 5.8, "rate_na": 3.4, "lift_bad": 1.1, "lift_na": 1.4},
+  {"signal": "amend-and-extend", "n": 6476, "rate_bad": 6.6, "rate_na": 3.5, "lift_bad": 1.3, "lift_na": 1.5},
+  {"signal": "spread cut", "n": 5703, "rate_bad": 5.8, "rate_na": 3.4, "lift_bad": 1.1, "lift_na": 1.4},
   {"signal": "NA at another BDC", "n": 151, "rate_bad": 62.3, "rate_na": 43.7, "lift_bad": 12.2, "lift_na": 18.6},
   {"signal": "NA elsewhere + mark < 90c", "n": 82, "rate_bad": 81.7, "rate_na": 51.2, "lift_bad": 16.0, "lift_na": 21.8},
-  {"signal": "tier: Watch", "n": 1995, "rate_bad": 27.5, "rate_na": 16.4, "lift_bad": 5.6, "lift_na": 6.2},
-  {"signal": "tier: Elevated", "n": 1760, "rate_bad": 43.3, "rate_na": 23.9, "lift_bad": 8.9, "lift_na": 9.0},
-  {"signal": "tier: High", "n": 1100, "rate_bad": 66.5, "rate_na": 38.3, "lift_bad": 13.6, "lift_na": 14.4}
+  {"signal": "tier: Watch", "n": 2086, "rate_bad": 26.0, "rate_na": 15.4, "lift_bad": 5.3, "lift_na": 5.8},
+  {"signal": "tier: Elevated", "n": 1808, "rate_bad": 42.4, "rate_na": 23.4, "lift_bad": 8.7, "lift_na": 8.7},
+  {"signal": "tier: High", "n": 1167, "rate_bad": 65.9, "rate_na": 38.5, "lift_bad": 13.5, "lift_na": 14.4}
 ];
 
 export const signalBacktestMeta = {
@@ -43,15 +43,15 @@ export const signalBacktestMeta = {
   "coverage_floor": "2018-01-01",
   "label_policy": "unknown_status_windows_excluded",
   "label_note": "A position counts as not going non-accrual only when its BDC's status was observed in the start quarter and in all four following quarters. Positions whose borrower was already non-accrual at the same BDC in the start quarter are left out.",
-  "n_candidates": 134671,
-  "n_scored": 133646,
+  "n_candidates": 135091,
+  "n_scored": 134066,
   "n_excluded_unknown_start": 0,
   "n_excluded_borrower_already_na": 725,
   "n_excluded_unknown_outcome": 300,
   "severe_pik_type_lift_by_period": {
     "to_2023": {
-      "n": 81738,
-      "base_rate_na": 2.06,
+      "n": 81940,
+      "base_rate_na": 2.07,
       "types": {
         "by_design": {
           "n": 49,
@@ -59,9 +59,9 @@ export const signalBacktestMeta = {
           "lift_na": 0.0
         },
         "first_seen": {
-          "n": 1816,
-          "rate_na": 6.4,
-          "lift_na": 3.1
+          "n": 1828,
+          "rate_na": 6.6,
+          "lift_na": 3.2
         },
         "switched": {
           "n": 936,
@@ -76,8 +76,8 @@ export const signalBacktestMeta = {
       }
     },
     "from_2024": {
-      "n": 51908,
-      "base_rate_na": 2.79,
+      "n": 52126,
+      "base_rate_na": 2.8,
       "types": {
         "by_design": {
           "n": 13,
@@ -85,14 +85,14 @@ export const signalBacktestMeta = {
           "lift_na": 0.0
         },
         "first_seen": {
-          "n": 1142,
-          "rate_na": 6.7,
-          "lift_na": 2.4
+          "n": 1157,
+          "rate_na": 7.4,
+          "lift_na": 2.7
         },
         "switched": {
-          "n": 707,
-          "rate_na": 23.5,
-          "lift_na": 8.4
+          "n": 711,
+          "rate_na": 23.3,
+          "lift_na": 8.3
         },
         "unknown": {
           "n": 227,
@@ -103,6 +103,6 @@ export const signalBacktestMeta = {
     }
   },
   "tier_calibrated_from": "2023-06-30",
-  "n_tier_rows": 69679,
+  "n_tier_rows": 69986,
   "tier_base_rate_na": 2.7
 } as const;

@@ -103,7 +103,6 @@ export const longTailBDCs: LongTailBDC[] = [
   { cik: 1825590, name: "SL INVESTMENT CORP.", n_periods: 6, earliest_period: "2022-12-31", latest_period: "2024-03-31", latest_n_positions: 392, latest_fair_value_b: 1.128, latest_cost_b: 1.137, latest_value_source: "filer_total" },
   { cik: 1794776, name: "PALMER SQUARE CAPITAL BDC INC.", n_periods: 10, earliest_period: "2023-12-31", latest_period: "2026-09-30", latest_n_positions: 278, latest_fair_value_b: 1.088, latest_cost_b: 1.209, latest_value_source: "filer_total" },
   { cik: 2017636, name: "CCS IX PORTFOLIO HOLDINGS, LLC", n_periods: 7, earliest_period: "2025-03-31", latest_period: "2026-09-30", latest_n_positions: 60, latest_fair_value_b: 1.077, latest_cost_b: 1.078, latest_value_source: "filer_total" },
-  { cik: 1653384, name: "RUNWAY GROWTH FINANCE CORP.", n_periods: 17, earliest_period: "2021-12-31", latest_period: "2026-09-30", latest_n_positions: 127, latest_fair_value_b: 1.062, latest_cost_b: 1.112, latest_value_source: "filer_total" },
   { cik: 1849089, name: "LAFAYETTE SQUARE USA, INC.", n_periods: 16, earliest_period: "2021-12-31", latest_period: "2026-09-30", latest_n_positions: 125, latest_fair_value_b: 1.022, latest_cost_b: 1.044, latest_value_source: "filer_total" },
   { cik: 1948368, name: "PHILLIP STREET BDC LLC", n_periods: 15, earliest_period: "2022-09-30", latest_period: "2026-09-30", latest_n_positions: 280, latest_fair_value_b: 1.013, latest_cost_b: 1.002, latest_value_source: "summed_positions" }
 ];

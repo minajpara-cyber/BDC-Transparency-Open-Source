@@ -24,15 +24,15 @@ export interface SectorCredit {
 }
 
 export const sectorCredit: SectorCredit[] = [
-  { sector: "Software & IT", period_end: "2026-09-30", n_positions: 2316, total_cost_b: 68.633, debt_cost_b: 64.075, mark_coverage_pct: 99.615, pct_below_95: 19.35, pct_below_90: 11.23, pct_non_accrual: 2.42, pct_pik: 17.45 },
-  { sector: "Healthcare", period_end: "2026-09-30", n_positions: 2037, total_cost_b: 51.356, debt_cost_b: 47.314, mark_coverage_pct: 99.809, pct_below_95: 19.30, pct_below_90: 11.89, pct_non_accrual: 3.96, pct_pik: 21.81 },
-  { sector: "Professional Services", period_end: "2026-09-30", n_positions: 2030, total_cost_b: 46.157, debt_cost_b: 44.352, mark_coverage_pct: 99.936, pct_below_95: 14.61, pct_below_90: 4.78, pct_non_accrual: 1.45, pct_pik: 8.96 },
+  { sector: "Software & IT", period_end: "2026-09-30", n_positions: 2351, total_cost_b: 68.961, debt_cost_b: 64.385, mark_coverage_pct: 99.617, pct_below_95: 19.31, pct_below_90: 11.20, pct_non_accrual: 2.41, pct_pik: 17.52 },
+  { sector: "Healthcare", period_end: "2026-09-30", n_positions: 2093, total_cost_b: 51.648, debt_cost_b: 47.574, mark_coverage_pct: 99.810, pct_below_95: 19.25, pct_below_90: 11.84, pct_non_accrual: 3.95, pct_pik: 21.70 },
+  { sector: "Professional Services", period_end: "2026-09-30", n_positions: 2049, total_cost_b: 46.314, debt_cost_b: 44.465, mark_coverage_pct: 99.936, pct_below_95: 14.57, pct_below_90: 4.77, pct_non_accrual: 1.45, pct_pik: 8.99 },
   { sector: "Industrial", period_end: "2026-09-30", n_positions: 1292, total_cost_b: 26.670, debt_cost_b: 25.337, mark_coverage_pct: 99.982, pct_below_95: 10.70, pct_below_90: 7.42, pct_non_accrual: 2.50, pct_pik: 9.43 },
-  { sector: "Other", period_end: "2026-09-30", n_positions: 980, total_cost_b: 22.444, debt_cost_b: 12.289, mark_coverage_pct: 99.041, pct_below_95: 10.70, pct_below_90: 8.18, pct_non_accrual: 0.57, pct_pik: 7.32 },
-  { sector: "Financial Services", period_end: "2026-09-30", n_positions: 665, total_cost_b: 15.969, debt_cost_b: 11.602, mark_coverage_pct: 99.544, pct_below_95: 3.82, pct_below_90: 0.45, pct_non_accrual: 0.26, pct_pik: 12.63 },
-  { sector: "Insurance", period_end: "2026-09-30", n_positions: 533, total_cost_b: 15.089, debt_cost_b: 13.239, mark_coverage_pct: 99.324, pct_below_95: 8.00, pct_below_90: 2.47, pct_non_accrual: 0.60, pct_pik: 13.76 },
-  { sector: "Consumer / Retail", period_end: "2026-09-30", n_positions: 801, total_cost_b: 12.906, debt_cost_b: 12.058, mark_coverage_pct: 99.881, pct_below_95: 15.98, pct_below_90: 10.67, pct_non_accrual: 3.52, pct_pik: 13.11 },
-  { sector: "Media & Entertainment", period_end: "2026-09-30", n_positions: 286, total_cost_b: 8.410, debt_cost_b: 7.221, mark_coverage_pct: 99.339, pct_below_95: 5.04, pct_below_90: 3.81, pct_non_accrual: 1.42, pct_pik: 19.81 },
+  { sector: "Other", period_end: "2026-09-30", n_positions: 987, total_cost_b: 22.522, debt_cost_b: 12.354, mark_coverage_pct: 99.046, pct_below_95: 10.78, pct_below_90: 8.27, pct_non_accrual: 0.81, pct_pik: 7.58 },
+  { sector: "Financial Services", period_end: "2026-09-30", n_positions: 674, total_cost_b: 16.086, debt_cost_b: 11.717, mark_coverage_pct: 99.549, pct_below_95: 4.01, pct_below_90: 0.45, pct_non_accrual: 0.26, pct_pik: 12.72 },
+  { sector: "Insurance", period_end: "2026-09-30", n_positions: 537, total_cost_b: 15.134, debt_cost_b: 13.283, mark_coverage_pct: 99.326, pct_below_95: 7.97, pct_below_90: 2.46, pct_non_accrual: 0.60, pct_pik: 13.72 },
+  { sector: "Consumer / Retail", period_end: "2026-09-30", n_positions: 805, total_cost_b: 12.974, debt_cost_b: 12.125, mark_coverage_pct: 99.882, pct_below_95: 15.89, pct_below_90: 10.61, pct_non_accrual: 3.50, pct_pik: 13.05 },
+  { sector: "Media & Entertainment", period_end: "2026-09-30", n_positions: 293, total_cost_b: 8.438, debt_cost_b: 7.248, mark_coverage_pct: 99.342, pct_below_95: 5.14, pct_below_90: 3.80, pct_non_accrual: 1.42, pct_pik: 19.74 },
   { sector: "Materials & Chemicals", period_end: "2026-09-30", n_positions: 224, total_cost_b: 4.916, debt_cost_b: 4.628, mark_coverage_pct: 99.999, pct_below_95: 6.97, pct_below_90: 2.01, pct_non_accrual: 1.51, pct_pik: 9.11 },
   { sector: "Utilities & Energy", period_end: "2026-09-30", n_positions: 174, total_cost_b: 4.315, debt_cost_b: 3.632, mark_coverage_pct: 99.748, pct_below_95: 8.21, pct_below_90: 2.87, pct_non_accrual: 1.95, pct_pik: 4.40 },
   { sector: "Real Estate", period_end: "2026-09-30", n_positions: 98, total_cost_b: 4.250, debt_cost_b: 4.028, mark_coverage_pct: 98.715, pct_below_95: 8.23, pct_below_90: 7.02, pct_non_accrual: 3.11, pct_pik: 20.92 },

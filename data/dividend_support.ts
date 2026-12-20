@@ -39,6 +39,7 @@ export const dividendSupport: DividendSupportRow[] = [
   {"ticker": "OCIC", "period_end": "2026-09-30", "nii_cov": 0.992, "cov_ex_pik": 0.873, "pik_pct_nii": 11.94, "pik_collected_pct": null, "spillover_m": 34.8, "spillover_fy": "2025-12-31", "spillover_q": 0.08, "nav_ps": 9.14, "nav_chg_1y": -2.87, "nav_chg_3y": -3.08, "div_yield_nav": 8.95, "nav_tr_1y": 6.08, "shadow_default": 2.13, "hard_default": 0.81, "default_window_status": "fully_observed", "switched_pik_pct_nii": 0.73, "switched_pct_book": 0.7, "n_flags": 1, "flags": ["under-covered with under a quarter of spillover"], "pressure": "low"},
   {"ticker": "OCSL", "period_end": "2026-09-30", "nii_cov": 1.03, "cov_ex_pik": 0.885, "pik_pct_nii": 14.14, "pik_collected_pct": null, "spillover_m": 11.6, "spillover_fy": "2026-09-30", "spillover_q": 0.4, "nav_ps": 15.63, "nav_chg_1y": -6.07, "nav_chg_3y": -20.38, "div_yield_nav": 8.83, "nav_tr_1y": 2.76, "shadow_default": 4.4, "hard_default": 2.46, "default_window_status": "fully_observed", "switched_pik_pct_nii": 7.74, "switched_pct_book": 4.39, "n_flags": 2, "flags": ["NAV per share down more than 5% in a year", "severe PIK on debt that switched from cash is over 4% of NII"], "pressure": "elevated"},
   {"ticker": "OTF", "period_end": "2026-09-30", "nii_cov": 0.768, "cov_ex_pik": 0.536, "pik_pct_nii": 30.2, "pik_collected_pct": null, "spillover_m": 159.4, "spillover_fy": "2025-12-31", "spillover_q": 0.88, "nav_ps": 16.62, "nav_chg_1y": -3.76, "nav_chg_3y": -1.71, "div_yield_nav": 9.27, "nav_tr_1y": 5.51, "shadow_default": 2.1, "hard_default": 0.6, "default_window_status": "fully_observed", "switched_pik_pct_nii": 0.02, "switched_pct_book": 0.26, "n_flags": 3, "flags": ["reported NII below 95% of the dividend", "NII ex-PIK below 80% of the dividend", "under-covered with under a quarter of spillover"], "pressure": "elevated"},
+  {"ticker": "RWAY", "period_end": "2026-09-30", "nii_cov": 1.09, "cov_ex_pik": 0.839, "pik_pct_nii": 23.0, "pik_collected_pct": null, "spillover_m": 23.5, "spillover_fy": "2025-12-31", "spillover_q": 1.7, "nav_ps": 11.94, "nav_chg_1y": -11.88, "nav_chg_3y": -15.2, "div_yield_nav": 9.78, "nav_tr_1y": -2.1, "shadow_default": 11.52, "hard_default": 8.91, "default_window_status": "fully_observed", "switched_pik_pct_nii": 2.15, "switched_pct_book": 0.64, "n_flags": 2, "flags": ["NAV per share down more than 5% in a year", "shadow default rate above 7%"], "pressure": "elevated"},
   {"ticker": "TSLX", "period_end": "2026-09-30", "nii_cov": 1.012, "cov_ex_pik": 0.864, "pik_pct_nii": 14.62, "pik_collected_pct": null, "spillover_m": null, "spillover_fy": null, "spillover_q": null, "nav_ps": 16.19, "nav_chg_1y": -5.54, "nav_chg_3y": -4.6, "div_yield_nav": 10.47, "nav_tr_1y": 4.93, "shadow_default": 3.62, "hard_default": 0.17, "default_window_status": "fully_observed", "switched_pik_pct_nii": 0.71, "switched_pct_book": 2.5, "n_flags": 1, "flags": ["NAV per share down more than 5% in a year"], "pressure": "low"}
 ];
 
@@ -446,6 +447,30 @@ export const navPerShare: NavPoint[] = [
   {"ticker": "OTF", "period_end": "2026-03-31", "nav_ps": 16.49},
   {"ticker": "OTF", "period_end": "2026-06-30", "nav_ps": 16.48},
   {"ticker": "OTF", "period_end": "2026-09-30", "nav_ps": 16.62},
+  {"ticker": "RWAY", "period_end": "2019-12-31", "nav_ps": 14.58},
+  {"ticker": "RWAY", "period_end": "2020-12-31", "nav_ps": 14.84},
+  {"ticker": "RWAY", "period_end": "2021-06-30", "nav_ps": 14.61},
+  {"ticker": "RWAY", "period_end": "2021-09-30", "nav_ps": 14.6},
+  {"ticker": "RWAY", "period_end": "2021-12-31", "nav_ps": 14.65},
+  {"ticker": "RWAY", "period_end": "2022-03-31", "nav_ps": 14.45},
+  {"ticker": "RWAY", "period_end": "2022-06-30", "nav_ps": 14.14},
+  {"ticker": "RWAY", "period_end": "2022-09-30", "nav_ps": 14.12},
+  {"ticker": "RWAY", "period_end": "2022-12-31", "nav_ps": 14.22},
+  {"ticker": "RWAY", "period_end": "2023-03-31", "nav_ps": 14.07},
+  {"ticker": "RWAY", "period_end": "2023-06-30", "nav_ps": 14.17},
+  {"ticker": "RWAY", "period_end": "2023-09-30", "nav_ps": 14.08},
+  {"ticker": "RWAY", "period_end": "2023-12-31", "nav_ps": 13.5},
+  {"ticker": "RWAY", "period_end": "2024-03-31", "nav_ps": 13.36},
+  {"ticker": "RWAY", "period_end": "2024-06-30", "nav_ps": 13.14},
+  {"ticker": "RWAY", "period_end": "2024-09-30", "nav_ps": 13.39},
+  {"ticker": "RWAY", "period_end": "2024-12-31", "nav_ps": 13.79},
+  {"ticker": "RWAY", "period_end": "2025-03-31", "nav_ps": 13.48},
+  {"ticker": "RWAY", "period_end": "2025-06-30", "nav_ps": 13.66},
+  {"ticker": "RWAY", "period_end": "2025-09-30", "nav_ps": 13.55},
+  {"ticker": "RWAY", "period_end": "2025-12-31", "nav_ps": 13.42},
+  {"ticker": "RWAY", "period_end": "2026-03-31", "nav_ps": 12.13},
+  {"ticker": "RWAY", "period_end": "2026-06-30", "nav_ps": 11.91},
+  {"ticker": "RWAY", "period_end": "2026-09-30", "nav_ps": 11.94},
   {"ticker": "TSLX", "period_end": "2019-12-31", "nav_ps": 16.83},
   {"ticker": "TSLX", "period_end": "2020-03-31", "nav_ps": 15.57},
   {"ticker": "TSLX", "period_end": "2020-06-30", "nav_ps": 16.08},
@@ -479,17 +504,17 @@ export const navPerShare: NavPoint[] = [
 export const dividendSupportMeta = {
   "generated": "2026-12-20",
   "latest_period": "2026-09-30",
-  "n_bdcs": 19,
+  "n_bdcs": 20,
   "switched_pik_flag_pct_nii": 4.0,
   "switched_pik_flag_evidence": {
     "threshold_pct_nii": 4.0,
     "from": "2019-12-31",
     "to": "2026-09-30",
     "outcome_to": "2025-09-30",
-    "n_bdc_quarters": 476,
-    "n_bdcs": 19,
-    "median_pct_nii": 1.42,
-    "pct_bdc_quarters_flagged": 16.4,
+    "n_bdc_quarters": 492,
+    "n_bdcs": 20,
+    "median_pct_nii": 1.37,
+    "pct_bdc_quarters_flagged": 15.9,
     "flagged": {
       "n": 60,
       "n_bdcs": 7,
@@ -500,13 +525,13 @@ export const dividendSupportMeta = {
       "n_hard": 58
     },
     "rest": {
-      "n": 329,
-      "n_bdcs": 19,
-      "fwd_nav_mean": -0.38,
-      "fwd_nav_median": -0.69,
-      "n_nav": 289,
-      "fwd_hard_mean": 2.17,
-      "n_hard": 318
+      "n": 341,
+      "n_bdcs": 20,
+      "fwd_nav_mean": -0.54,
+      "fwd_nav_median": -0.78,
+      "n_nav": 301,
+      "fwd_hard_mean": 2.22,
+      "n_hard": 330
     },
     "old_flagged": {
       "n": 78,
@@ -518,13 +543,13 @@ export const dividendSupportMeta = {
       "n_hard": 77
     },
     "old_rest": {
-      "n": 311,
-      "n_bdcs": 19,
-      "fwd_nav_mean": -0.77,
-      "fwd_nav_median": -1.12,
-      "n_nav": 271,
-      "fwd_hard_mean": 2.37,
-      "n_hard": 299
+      "n": 323,
+      "n_bdcs": 20,
+      "fwd_nav_mean": -0.92,
+      "fwd_nav_median": -1.15,
+      "n_nav": 283,
+      "fwd_hard_mean": 2.41,
+      "n_hard": 311
     },
     "weakest_leave_one_out": {
       "without": "FSK",
@@ -538,13 +563,13 @@ export const dividendSupportMeta = {
         "n_hard": 54
       },
       "rest": {
-        "n": 309,
-        "n_bdcs": 18,
-        "fwd_nav_mean": -0.2,
-        "fwd_nav_median": -0.47,
-        "n_nav": 277,
-        "fwd_hard_mean": 1.99,
-        "n_hard": 298
+        "n": 321,
+        "n_bdcs": 19,
+        "fwd_nav_mean": -0.37,
+        "fwd_nav_median": -0.6,
+        "n_nav": 289,
+        "fwd_hard_mean": 2.05,
+        "n_hard": 310
       }
     },
     "scan": [
@@ -554,12 +579,12 @@ export const dividendSupportMeta = {
         "n_bdcs": 10,
         "fwd_nav_mean": -2.93,
         "fwd_nav_median": -1.88,
-        "rest_nav_mean": -0.41,
-        "rest_nav_median": -0.91,
-        "gap_mean": 2.52,
-        "gap_median": 0.97,
+        "rest_nav_mean": -0.58,
+        "rest_nav_median": -1.07,
+        "gap_mean": 2.35,
+        "gap_median": 0.81,
         "fwd_hard_mean": 3.65,
-        "rest_hard_mean": 2.13
+        "rest_hard_mean": 2.19
       },
       {
         "threshold": 3.5,
@@ -567,12 +592,12 @@ export const dividendSupportMeta = {
         "n_bdcs": 9,
         "fwd_nav_mean": -3.39,
         "fwd_nav_median": -2.66,
-        "rest_nav_mean": -0.42,
-        "rest_nav_median": -0.72,
-        "gap_mean": 2.97,
-        "gap_median": 1.94,
+        "rest_nav_mean": -0.58,
+        "rest_nav_median": -0.79,
+        "gap_mean": 2.81,
+        "gap_median": 1.87,
         "fwd_hard_mean": 3.7,
-        "rest_hard_mean": 2.18
+        "rest_hard_mean": 2.22
       },
       {
         "threshold": 4.0,
@@ -580,12 +605,12 @@ export const dividendSupportMeta = {
         "n_bdcs": 7,
         "fwd_nav_mean": -3.92,
         "fwd_nav_median": -2.95,
-        "rest_nav_mean": -0.38,
-        "rest_nav_median": -0.69,
-        "gap_mean": 3.54,
-        "gap_median": 2.26,
+        "rest_nav_mean": -0.54,
+        "rest_nav_median": -0.78,
+        "gap_mean": 3.38,
+        "gap_median": 2.17,
         "fwd_hard_mean": 4.01,
-        "rest_hard_mean": 2.17
+        "rest_hard_mean": 2.22
       },
       {
         "threshold": 4.5,
@@ -593,12 +618,12 @@ export const dividendSupportMeta = {
         "n_bdcs": 6,
         "fwd_nav_mean": -3.71,
         "fwd_nav_median": -2.82,
-        "rest_nav_mean": -0.51,
-        "rest_nav_median": -0.78,
-        "gap_mean": 3.2,
-        "gap_median": 2.04,
+        "rest_nav_mean": -0.65,
+        "rest_nav_median": -1.02,
+        "gap_mean": 3.06,
+        "gap_median": 1.8,
         "fwd_hard_mean": 3.85,
-        "rest_hard_mean": 2.24
+        "rest_hard_mean": 2.28
       },
       {
         "threshold": 5.0,
@@ -606,12 +631,12 @@ export const dividendSupportMeta = {
         "n_bdcs": 5,
         "fwd_nav_mean": -4.45,
         "fwd_nav_median": -3.1,
-        "rest_nav_mean": -0.49,
-        "rest_nav_median": -0.69,
-        "gap_mean": 3.96,
-        "gap_median": 2.41,
+        "rest_nav_mean": -0.63,
+        "rest_nav_median": -0.78,
+        "gap_mean": 3.82,
+        "gap_median": 2.32,
         "fwd_hard_mean": 4.26,
-        "rest_hard_mean": 2.23
+        "rest_hard_mean": 2.27
       },
       {
         "threshold": 5.5,
@@ -619,12 +644,12 @@ export const dividendSupportMeta = {
         "n_bdcs": 5,
         "fwd_nav_mean": -3.98,
         "fwd_nav_median": -3.05,
-        "rest_nav_mean": -0.59,
-        "rest_nav_median": -0.78,
-        "gap_mean": 3.39,
-        "gap_median": 2.27,
+        "rest_nav_mean": -0.72,
+        "rest_nav_median": -1.02,
+        "gap_mean": 3.26,
+        "gap_median": 2.03,
         "fwd_hard_mean": 4.12,
-        "rest_hard_mean": 2.27
+        "rest_hard_mean": 2.31
       },
       {
         "threshold": 6.0,
@@ -632,12 +657,12 @@ export const dividendSupportMeta = {
         "n_bdcs": 5,
         "fwd_nav_mean": -3.73,
         "fwd_nav_median": -3.0,
-        "rest_nav_mean": -0.66,
-        "rest_nav_median": -0.91,
-        "gap_mean": 3.07,
-        "gap_median": 2.09,
+        "rest_nav_mean": -0.79,
+        "rest_nav_median": -1.07,
+        "gap_mean": 2.94,
+        "gap_median": 1.93,
         "fwd_hard_mean": 4.12,
-        "rest_hard_mean": 2.31
+        "rest_hard_mean": 2.34
       }
     ],
     "scan_best_mean_gap": 5.0,
@@ -646,17 +671,17 @@ export const dividendSupportMeta = {
     "benchmark": {
       "measure": "all PIK income, % of NII (trailing four quarters)",
       "matched": {
-        "threshold": 27.86,
-        "n": 62,
+        "threshold": 27.97,
+        "n": 61,
         "n_bdcs": 5,
-        "fwd_nav_mean": -2.4,
-        "fwd_nav_median": -2.09,
-        "rest_nav_mean": -0.57,
-        "rest_nav_median": -0.8,
-        "gap_mean": 1.83,
-        "gap_median": 1.29,
+        "fwd_nav_mean": -2.52,
+        "fwd_nav_median": -2.23,
+        "rest_nav_mean": -0.7,
+        "rest_nav_median": -1.03,
+        "gap_mean": 1.82,
+        "gap_median": 1.2,
         "fwd_hard_mean": 2.76,
-        "rest_hard_mean": 2.4
+        "rest_hard_mean": 2.44
       },
       "best": {
         "threshold": 34.0,
@@ -664,19 +689,19 @@ export const dividendSupportMeta = {
         "n_bdcs": 4,
         "fwd_nav_mean": -3.53,
         "fwd_nav_median": -2.79,
-        "rest_nav_mean": -0.6,
-        "rest_nav_median": -0.79,
-        "gap_mean": 2.93,
-        "gap_median": 2.0,
+        "rest_nav_mean": -0.74,
+        "rest_nav_median": -1.03,
+        "gap_mean": 2.79,
+        "gap_median": 1.76,
         "fwd_hard_mean": 2.65,
-        "rest_hard_mean": 2.44
+        "rest_hard_mean": 2.47
       }
     },
     "spearman": {
-      "switched_vs_fwd_nav": -0.22,
+      "switched_vs_fwd_nav": -0.19,
       "all_pik_vs_fwd_nav": -0.22,
-      "switched_vs_fwd_hard": 0.34,
-      "all_pik_vs_fwd_hard": 0.18
+      "switched_vs_fwd_hard": 0.33,
+      "all_pik_vs_fwd_hard": 0.17
     }
   }
 } as const;
