@@ -175,7 +175,8 @@ export default async function BDCDetailPage({ params }: PageProps) {
   }
   // Industry spread: read the pre-computed COST-weighted industry row from
   // the export (ticker:"industry"), gated on coverage — hide quarters where
-  // fewer than 12 of 19 BDCs were priced, so the wide, biased early-coverage
+  // fewer than 12 of the parsed BDCs (20 since RWAY joined on 2026-12-18) were
+  // priced, so the wide, biased early-coverage
   // quarters (e.g. 2020 had only ~8 wide-spread BDCs parsed) don't render a
   // misleading ~630bps industry line. (The page used to weight per-BDC books
   // by position COUNT client-side, which over-weighted many-small-position

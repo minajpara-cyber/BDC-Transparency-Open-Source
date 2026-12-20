@@ -30,6 +30,12 @@ export const MANAGER_MAP: Record<string, ManagerInfo> = {
   CCAP: { manager: "Crescent", parent: null },
   HTGC: { manager: "Hercules", parent: "HTGC" },
   MAIN: { manager: "Main Street", parent: "MAIN" },
+  // Parsed since 2026-12-18. Adviser Runway Growth Capital LLC: a fund advised
+  // by BC Partners bought the majority of it on 2025-01-30 (RWAY 10-K filed
+  // 2026-03-12, Note 1). BC Partners is private, so no parent; the label
+  // matches scripts/81_export_pnav.py, which already showed RWAY as
+  // "Runway (BC Partners)" from the long-tail data.
+  RWAY: { manager: "Runway (BC Partners)", parent: null },
 };
 
 export function managerOf(ticker: string): string {

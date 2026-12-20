@@ -464,7 +464,7 @@ export default function NaForecastTable() {
               doing that on the same back-test, each refitted at every past quarter on outcomes already known
               then (settings picked on the first half of the test, {shippedOption.candidate.early?.from?.slice(0, 7)} to{" "}
               {shippedOption.candidate.early?.to?.slice(0, 7)}, and checked on the second). The fifth column is
-              the average each would publish today
+              the plain average (every BDC counted once) each would publish today
               {realisedNow?.latest_mean != null
                 ? `, against ${fmtPct(realisedNow.latest_mean)} of new non-accruals in the latest year with known outcomes (forecasts made ${realisedNow.latest_period?.slice(0, 7)}${realisedFewer ? `, ${realisedFewer}` : ""})`
                 : ""}; the last counts the BDCs it would put above the highest forecast its own back-test scored.
@@ -543,6 +543,17 @@ export default function NaForecastTable() {
           whole market is, and a machine-learned model on the same inputs (gradient boosting ranked no better than this one, which
           can be read term by term). They add nothing once the mark, PIK, equity, maturity and spread are counted.
         </p>
+        {fm.calibration?.weight === "effective_borrowers" && (
+          <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
+            <span className="text-white">Changed December 2026.</span>{" "}The level and the centring now count each BDC by
+            its effective number of borrowers instead of once each. Runway Growth, which joined the BDCs we parse this month,
+            has about 30 effective borrowers, and its yearly rate has run from 0% to 9%; counted once, like a book of 280, it
+            would have raised every other BDC&apos;s projection by 0.24pp on average with no change in their own books.
+            Counted by borrowers, the printed level is lower: ASIF, the most spread-out book, has had almost no new
+            non-accruals, while FSK&apos;s and Runway&apos;s high years count for less. The projections average to it in the
+            same way, so the other BDCs&apos; projections moved by 0.07pp on average (FSK the most, 0.22pp).
+          </p>
+        )}
         <p className="text-xs mt-2" style={{ color: "var(--ink-4)" }}>
           <span className="text-white">Changed November 2026.</span>{" "}The watchlist, the forward queue and this table now read
           one model instead of three scorings. FSK&apos;s non-accrual flags before 2021-09 now count (they match the rates FSK printed

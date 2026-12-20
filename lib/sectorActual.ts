@@ -23,6 +23,7 @@ const BDC_NAME: Record<string, string> = {
   BBDC: "Barings BDC", NMFC: "New Mountain Finance", BCRED: "Blackstone Private Credit",
   ASIF: "Ares Strategic Income", ADS: "Blackstone Pvt Credit (ADS)", OCIC: "Blue Owl Credit Income",
   OTF: "Blue Owl Technology Finance",
+  RWAY: "Runway Growth Finance", // parsed since 2026-12-18
 };
 
 const SECTOR_COLORS: Record<string, string> = {
