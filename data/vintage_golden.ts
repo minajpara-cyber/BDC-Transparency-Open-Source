@@ -10,7 +10,7 @@ export interface HoldoutScore { n: number; cost_b?: number; exact_pct?: number;
   mean_err_years?: number; mae_years?: number; }
 
 export const vintageGolden = {
-  "scored_on": "2026-11-20",
+  "scored_on": "2026-12-20",
   "caveat": "Small reference set, not a representative accuracy benchmark: hand-picked public financings matched to our loans by borrower name.",
   "n_reference_rows": 87,
   "n_reference_financings_matched": 81,

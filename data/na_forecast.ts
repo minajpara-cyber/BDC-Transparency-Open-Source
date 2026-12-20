@@ -334,7 +334,7 @@ export const naForecastNames: NaForecastName[] = [
 ];
 
 export const naFcMeta = {
-  "generated": "2026-11-20",
+  "generated": "2026-12-20",
   "shrink_k": 0.15,
   "high_b": {
     "1": 0.0,
