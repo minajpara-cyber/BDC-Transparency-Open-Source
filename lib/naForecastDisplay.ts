@@ -35,6 +35,13 @@ export interface FormationCalibration {
   level_n?: number;
   /** BDCs per starting quarter in the level (the newest can be fewer in a reporting season). */
   level_bdcs_by_quarter?: Record<string, number>;
+  /** What each BDC-quarter counts for in the level and the centring: "effective_borrowers"
+   *  since 2026-12-19, null when every BDC counts once. */
+  weight?: string | null;
+  /** The same window with every BDC-quarter counted once (weighted levels only). */
+  level_equal_weight?: number;
+  /** Each BDC's weight in the published centring: its newest book's effective number of borrowers. */
+  weight_by_bdc?: Record<string, number>;
 }
 
 /** One calibration candidate scored on the rolling out-of-sample test. */
@@ -507,7 +514,8 @@ export const CALIBRATION_NAMES: Record<string, string> = {
   recent_level_shift: "All-years line, level reset to the latest year",
   isotonic_capped: "Step mapping, flat past the tested range",
   relative: "Order from the model, level from what happened, added on",
-  odds_level: "Order and proportions from the model, level from what happened",
+  odds_level: "Order and proportions from the model, level from what happened, each BDC counted by its effective number of borrowers",
+  odds_level_equal: "Order and proportions from the model, level from what happened, every BDC counted once (used until December 2026)",
 };
 
 export interface CalibrationRow {
@@ -540,7 +548,24 @@ export function levelText(meta: FormationMeta = formationMeta): string | null {
   const span = cal.level_from && cal.level_to
     ? ` (${cal.level_from.slice(0, 7)} to ${cal.level_to.slice(0, 7)}${fewer ? `; ${cal.level_to.slice(0, 7)} counts ${fewer}` : ""})`
     : "";
-  return `The model sets the order and the proportions; the level comes from what actually happened: across the BDCs, an average of ${fmtPct(cal.level)} of the performing book went on non-accrual within a year, over the latest ${quarters ?? ""}${quarters != null ? " " : ""}starting quarters whose year has fully passed${span}, and the projections are centred on that.`;
+  const weights = weightText(meta);
+  return `The model sets the order and the proportions; the level comes from what actually happened: across the BDCs${weights ? ", each counted by its effective number of borrowers" : ""}, an average of ${fmtPct(cal.level)} of the performing book went on non-accrual within a year, over the latest ${quarters ?? ""}${quarters != null ? " " : ""}starting quarters whose year has fully passed${span}, and the projections${weights ? `, counted the same way, average to that level. ${weights}` : " are centred on that."}`;
+}
+
+/** Why and how the level counts each BDC by its borrowers, from
+ *  calibration.weight_by_bdc; null when every BDC counts once. */
+export function weightText(meta: FormationMeta = formationMeta): string | null {
+  const cal = meta.calibration;
+  const entries = Object.entries(cal?.weight_by_bdc ?? {})
+    .filter((entry): entry is [string, number] => Number.isFinite(entry[1]));
+  if (cal?.weight !== "effective_borrowers" || entries.length < 2) return null;
+  entries.sort((a, b) => a[1] - b[1]);
+  const [fewest, most] = [entries[0], entries[entries.length - 1]];
+  const plain = meta.calibration_comparison?.shipped?.published_mean;
+  const equal = cal.level_equal_weight != null
+    ? ` Counting every BDC once, ${fmtPct(cal.level_equal_weight)} went on non-accrual over those quarters${plain != null ? ` and today's projections average ${fmtPct(plain)}` : ""}.`
+    : "";
+  return `A BDC's effective number of borrowers is the number of equal-sized borrowers that would leave its performing book as concentrated as it is: today it runs from ${Math.round(fewest[1])} at ${fewest[0]} to ${Math.round(most[1])} at ${most[0]}. A book of a few large loans swings from year to year on one or two names, so it counts for less, and its swings move the other BDCs' projections less.${equal}`;
 }
 
 /** "the 14 BDCs whose outcome is in" when fewer BDCs have the outcome of the
@@ -678,7 +703,7 @@ export function whyThisOneText(meta: FormationMeta = formationMeta): string | nu
       reasons.push(`would publish up to ${fmtPct(aheadMax)} today, against ${fmtPct(s.published_max)} for this one`);
     }
     const why = reasons.length ? `, and that option ${andJoin(reasons)}` : "";
-    return `It did not have the smallest average miss: ${s.mean_abs.toFixed(2)}pp against ${ahead.candidate.mean_abs?.toFixed(2)}pp for "${ahead.name.toLowerCase()}". On ${n} forecasts that gap settles nothing${why}, so this one ships. It will be checked again as the next quarters' outcomes come in.`;
+    return `It did not have the smallest average miss: ${s.mean_abs.toFixed(2)}pp against ${ahead.candidate.mean_abs?.toFixed(2)}pp for "${ahead.name.charAt(0).toLowerCase()}${ahead.name.slice(1)}". On ${n} forecasts that gap settles nothing${why}, so this one ships. It will be checked again as the next quarters' outcomes come in.`;
   }
   const bias = s.bias != null
     && others.every(({ candidate: c }) => c.bias == null || Math.abs(s.bias as number) <= Math.abs(c.bias) + 1e-9);
