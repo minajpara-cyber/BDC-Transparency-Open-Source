@@ -13,7 +13,7 @@ import { sectorCredit } from "@/data/sector_credit";
 
 // Non-traded perpetual / interval BDCs in our coverage (everything else is a
 // listed/traded BDC). Used only to tag the software-exposure rows.
-const NON_TRADED = new Set(["BCRED", "ASIF", "ADS", "OCIC", "OTF", "OTIC", "GCRED", "HLEND"]);
+const NON_TRADED = new Set(["BCRED", "ASIF", "ADS", "OCIC", "OTIC", "GCRED", "HLEND"]);
 
 const BDC_NAME: Record<string, string> = {
   ARCC: "Ares Capital", BXSL: "Blackstone Secured Lending", OBDC: "Blue Owl Capital",

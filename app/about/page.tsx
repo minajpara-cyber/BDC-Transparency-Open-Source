@@ -30,8 +30,10 @@ export default function AboutPage() {
   // The release file's checksums must still match the data this build ships;
   // otherwise its checks describe an earlier version of the data.
   const release = checkDataRelease();
-  // BDCs on the site whose filings we don't parse yet (their pages show catalog figures).
-  const nCatalogOnly = enrichedBDCs().filter((b) => !b.parsed).length;
+  // BDCs on the site whose filings we don't parse yet (their pages show company-reported or catalog figures).
+  const unparsed = enrichedBDCs().filter((b) => !b.parsed);
+  const nFiled = unparsed.filter((b) => b.filed).length;
+  const nCatalogOnly = unparsed.length - nFiled;
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
@@ -70,7 +72,7 @@ export default function AboutPage() {
             {
               icon: <BarChart3 size={18} />,
               title: "BDC Portfolios",
-              description: `Non-accrual and PIK rates, fair-value marks, sector mix, maturities, NAV and dividends for the ${siteMeta.n_bdcs} BDCs whose filings we parse, plus catalog figures (labelled as such) for ${nCatalogOnly} more.`,
+              description: `Non-accrual and PIK rates, fair-value marks, sector mix, maturities, NAV and dividends for the ${siteMeta.n_bdcs} BDCs whose filings we parse, plus headline figures as the company reported them for ${nFiled} more${nCatalogOnly ? `, and catalog figures (labelled as such) for another ${nCatalogOnly}` : ""}.`,
             },
             {
               icon: <Database size={18} />,
@@ -141,7 +143,7 @@ export default function AboutPage() {
             },
             {
               source: "Hand-entered figures",
-              description: "Typed in by hand rather than read from a filing: catalog estimates for the BDCs whose filings we don't parse yet, and the market context on the Market trends page (industry AUM, non-traded fundraising, news items). Each is labelled where it appears.",
+              description: "Typed in by hand rather than parsed from a filing: headline figures for the BDCs whose filings we don't parse yet (copied from the source linked beside them), and the market context on the Market trends page (industry AUM, non-traded fundraising, news items). Each is labelled where it appears.",
             },
             {
               source: "AI-assigned labels",
@@ -196,7 +198,8 @@ export default function AboutPage() {
           )}
           <li>
             &ldquo;—&rdquo; means a number is unknown; 0.00% means a confirmed zero. Figures labelled
-            &ldquo;catalog estimate&rdquo; are hand-compiled for BDCs we don&apos;t parse, not read from filings.
+            &ldquo;Company-reported&rdquo; are copied by hand, with a link to the source, for BDCs we don&apos;t parse.
+            {nCatalogOnly > 0 && " Figures labelled “catalog estimate” are hand-compiled, not read from filings."}
           </li>
           {release.verified && release.checkedOn && (
             <li>

@@ -31,7 +31,8 @@ export function showPikRange(lower: number | null | undefined, upper: number | n
   return band != null && band > PIK_RANGE_DISPLAY_PP;
 }
 
-// BDCs we don't parse keep the hand-compiled figures from data/bdcs.ts, which
+// A BDC we neither parse nor have company-reported figures for
+// (data/bdc_filed_figures.ts) keeps the hand-compiled ones in data/bdcs.ts, which
 // was assembled in March 2026 from public disclosures. Their non-accrual and PIK
 // values are shown with the same label so neither reads as a parsed number.
 export const CATALOG_ESTIMATE_STATUS = "catalog_estimate";

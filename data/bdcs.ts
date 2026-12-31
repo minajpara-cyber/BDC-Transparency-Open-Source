@@ -29,7 +29,7 @@ export const bdcs: BDC[] = [
     ticker: "OTF",
     name: "Blue Owl Technology Finance Corp.",
     manager: "Blue Owl Capital",
-    type: "Non-Traded",
+    type: "Traded",
     totalAssets: 22.0,
     nav: 9.0,
     navPerShare: 9.0,
@@ -41,7 +41,7 @@ export const bdcs: BDC[] = [
     pikRate: 19.3,
     focus: "Technology & Software Direct Lending",
     description:
-      "Blue Owl Technology Finance Corp. (OTF) is a non-traded BDC that lends to large software and technology companies, primarily via first-lien senior secured loans. Credit metrics here (non-accrual, PIK, marks, sector/software exposure) are parsed from its SEC filings; the NAV/AUM headline figures are curated estimates.",
+      "Blue Owl Technology Finance Corp. (OTF) is a BDC listed on the NYSE since June 2025. It lends to large software and technology companies, primarily via first-lien senior secured loans. Credit metrics here (non-accrual, PIK, marks, sector/software exposure) are parsed from its SEC filings; the NAV/AUM headline figures are curated estimates.",
     topSectors: ["Software", "Healthcare", "Financial Services", "Professional Services"],
     loanType: "First Lien Senior Secured",
     founded: 2018,
@@ -249,7 +249,7 @@ export const bdcs: BDC[] = [
     pikRate: 12.0,
     focus: "Middle Market Direct Lending",
     description:
-      "Goldman Sachs BDC invests primarily in first and second lien loans to US middle market companies. The fund benefits from Goldman Sachs' extensive origination network but has faced elevated non-accruals.",
+      "Goldman Sachs BDC invests primarily in first and second lien loans to US middle market companies. The fund benefits from Goldman Sachs' extensive origination network.",
     topSectors: ["Software", "Healthcare", "Industrials", "Consumer"],
     loanType: "First Lien, Second Lien",
     founded: 2012,
@@ -509,7 +509,7 @@ export const bdcs: BDC[] = [
     pikRate: 15.0,
     focus: "Middle Market Direct Lending & CLOs",
     description:
-      "Prospect Capital Corporation is one of the oldest BDCs, investing in middle market companies and managing CLO vehicles. It trades at a significant discount to NAV due to elevated non-accruals and governance concerns.",
+      "Prospect Capital Corporation is one of the oldest BDCs, investing in middle market companies and managing CLO vehicles. Its shares trade at a discount to NAV.",
     topSectors: ["Real Estate", "Financial Services", "Energy", "Business Services"],
     loanType: "First Lien, Second Lien, CLO Notes, Real Estate",
     founded: 2004,
@@ -787,7 +787,7 @@ export const bdcs: BDC[] = [
     pikRate: 12.5,
     focus: "Software & Technology Direct Lending",
     description:
-      "Blue Owl Technology Income Corp. (OTIC) is a specialty BDC focused exclusively on lending to US-based software and technology companies. As of December 31, 2025, OTIC had investments in 190 portfolio companies with aggregate fair value of $6.2B. It has faced investor redemptions of 17% due to AI disruption concerns in its software portfolio.",
+      "Blue Owl Technology Income Corp. (OTIC) is a specialty BDC focused exclusively on lending to US-based software and technology companies.",
     topSectors: ["Systems Software", "Application Software", "Healthcare Technology", "IT Services"],
     loanType: "First Lien ARR-Based Senior Secured",
     founded: 2021,
@@ -856,7 +856,7 @@ export const bdcs: BDC[] = [
     pikRate: 6.5,
     focus: "Middle Market One-Stop Lending",
     description:
-      "Golub Capital Private Credit Fund (GCRED) is the non-traded companion fund to Golub Capital BDC (GBDC), focusing on middle market one-stop senior secured loans. It carries significant software exposure of ~28%.",
+      "Golub Capital Private Credit Fund (GCRED) is the non-traded companion fund to Golub Capital BDC (GBDC), focusing on middle market one-stop senior secured loans.",
     topSectors: ["Software", "Healthcare", "Business Services", "Technology"],
     loanType: "First Lien One-Stop",
     founded: 2021,
