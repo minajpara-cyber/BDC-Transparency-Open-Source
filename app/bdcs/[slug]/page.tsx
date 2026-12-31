@@ -13,7 +13,7 @@ import BDCHoldingsTable from "@/components/BDCHoldingsTable";
 import { bdcs } from "@/data/bdcs";
 import { bdcsHistory } from "@/data/bdcs_history";
 import { hasReportedSize, reportedCostB, reportedFvB, reportedMarkPct } from "@/lib/quarterCoverage";
-import { enrichedBDCs, naPublicationDisplay, softwareExposureFor, CATALOG_NOT_PARSED, type NonAccrualPublicationMetadata } from "@/lib/enrichBDC";
+import { enrichedBDCs, formatNaRate, naPublicationDisplay, softwareExposureFor, CATALOG_NOT_PARSED, type NonAccrualPublicationMetadata } from "@/lib/enrichBDC";
 import { NA_RISK_BASIS, NA_RISK_TONE, naRiskTier } from "@/lib/naRiskTier";
 import { CATALOG_AS_OF_LABEL, creditPikPublication, exactPikDelta, formatPikPublication, historyPikPublication, pikPublicationLabel } from "@/lib/pikPublication";
 import { ewsByBdc, ewsTopByBdc, ewsHistory } from "@/data/early_warning_scores";
@@ -43,6 +43,7 @@ import { fmtDay } from "@/lib/pnavFormat";
 import { bdcTitle } from "@/lib/routes";
 import { edgarFilingsUrl } from "@/lib/edgar";
 import { siteMeta } from "@/data/site_meta";
+import CompanyReportedFigures from "@/components/CompanyReportedFigures";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -76,11 +77,12 @@ export default async function BDCDetailPage({ params }: PageProps) {
     ? "non-accrual rate unknown"
     : riskIsEstimate
       ? `non-accrual ${riskRate.toFixed(2)}%, catalog estimate (${CATALOG_AS_OF_LABEL})`
-      : `non-accrual ${riskRate.toFixed(2)}% at cost${enriched?.asOf ? `, ${enriched.asOf}` : ""}`;
+      : `non-accrual ${enriched ? formatNaRate(enriched) : `${riskRate.toFixed(2)}%`} at cost${enriched?.asOf ? `, ${enriched.asOf}` : ""}${enriched?.filed ? ", company-reported" : ""}`;
   const riskTitle = `${NA_RISK_BASIS}.${riskIsEstimate ? " This one rests on the catalog non-accrual figure, not on a filing." : ""}`;
 
   // Software share of the latest parsed book at cost (bdc_sector_exposure);
-  // a BDC we do not parse keeps its catalog figure, labelled as such. Shown
+  // a BDC with company-reported figures shows none, and any other BDC we do
+  // not parse keeps its catalog figure, labelled as such. Shown
   // as a plain fact: the risk tier above is the page's only risk level.
   const software = softwareExposureFor(bdc);
   const softwareTitle = software.parsed
@@ -354,10 +356,12 @@ export default async function BDCDetailPage({ params }: PageProps) {
                 risk tier · {riskBasisText}
               </span>
             </span>
-            <span title={softwareTitle} className="text-xs px-2 py-1 rounded border"
-              style={{ color: "#9ca3af", background: "rgba(156,163,175,0.06)", borderColor: "#2d2d45" }}>
-              software {software.pct.toFixed(1)}%{software.parsed ? "" : ` · ${CATALOG_NOT_PARSED}`}
-            </span>
+            {(software.parsed || !enriched?.filed) && (
+              <span title={softwareTitle} className="text-xs px-2 py-1 rounded border"
+                style={{ color: "#9ca3af", background: "rgba(156,163,175,0.06)", borderColor: "#2d2d45" }}>
+                software {software.pct.toFixed(1)}%{software.parsed ? "" : ` · ${CATALOG_NOT_PARSED}`}
+              </span>
+            )}
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-white mb-1">{bdc.name}</h1>
           <p className="text-sm" style={{ color: "#9ca3af" }}>Managed by {bdc.manager}</p>
@@ -439,7 +443,9 @@ export default async function BDCDetailPage({ params }: PageProps) {
       </div>
 
 
-      {/* A BDC we only have catalog figures for: say so, and point to its
+      {enriched?.filed && <CompanyReportedFigures filed={enriched.filed} />}
+
+      {/* A BDC whose filings we do not parse: say so, and point to its
           filings, instead of leaving the loan-level sections silently out. */}
       {!enriched?.parsed && (() => {
         const edgarUrl = edgarFilingsUrl(bdc.ticker);
@@ -450,8 +456,10 @@ export default async function BDCDetailPage({ params }: PageProps) {
             <p className="text-sm leading-relaxed" style={{ color: "#d1d5db" }}>
               We don&apos;t read {bdc.ticker}&apos;s 10-Q and 10-K filings yet, so this page has none of the loan-level
               sections the {siteMeta.n_bdcs}{" "}BDCs we parse have: credit quality, largest holdings, maturity profile,
-              vintages, sectors and sponsors. Figures marked &ldquo;catalog&rdquo; on this page are hand-compiled
-              estimates, not read from its filings.
+              vintages, sectors and sponsors.{" "}
+              {enriched?.filed
+                ? "The figures above are the company’s own, copied by hand. The description, profile and sector tags are general background, not read from its filings."
+                : "Figures marked “catalog” on this page are hand-compiled estimates, not read from its filings."}
             </p>
             <div className="flex flex-wrap gap-x-5 gap-y-2 mt-3 text-sm">
               {edgarUrl && (

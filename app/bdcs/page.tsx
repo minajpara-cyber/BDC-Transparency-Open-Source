@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import AlertBadge from "@/components/AlertBadge";
 import { bdcsHistory } from "@/data/bdcs_history";
-import { enrichedBDCs, BDCEnriched, naPublicationDisplay, CATALOG_NOT_PARSED } from "@/lib/enrichBDC";
+import { enrichedBDCs, BDCEnriched, naPublicationDisplay, formatNaRate, CATALOG_NOT_PARSED } from "@/lib/enrichBDC";
 import {
   CATALOG_AS_OF_LABEL, enrichedPikPublication, formatPikPublication, pikPublicationLabel,
 } from "@/lib/pikPublication";
@@ -67,8 +67,10 @@ export default function BDCsPage() {
 
   const bdcs: BDCEnriched[] = useMemo(() => enrichedBDCs(), []);
   const parsedCount = bdcs.filter((b) => b.parsed).length;
+  const filedCount = bdcs.filter((b) => b.filed).length;
+  const catalogCount = bdcs.filter((b) => b.catalogEstimate).length;
   const latestParsed = bdcs
-    .filter((b) => b.asOf)
+    .filter((b) => b.parsed && b.asOf)
     .map((b) => b.asOf as string)
     .sort()
     .at(-1);
@@ -105,7 +107,8 @@ export default function BDCsPage() {
         <p className="text-sm" style={{ color: "#8b8ba8" }}>
           {bdcs.length} BDCs tracked · {parsedCount}{" "}with fair value, non-accrual and PIK read from their own SEC filings
           {latestParsed && ` (latest ${latestParsed})`}
-          {bdcs.length > parsedCount && ` · the other ${bdcs.length - parsedCount} show catalog estimates as of ${CATALOG_AS_OF_LABEL}`}
+          {filedCount > 0 && ` · ${catalogCount ? "" : "the other "}${filedCount} show figures the company reported, linked under "As of"`}
+          {catalogCount > 0 && ` · the other ${catalogCount} show catalog estimates as of ${CATALOG_AS_OF_LABEL}`}
         </p>
       </div>
 
@@ -170,8 +173,8 @@ export default function BDCsPage() {
       </div>
 
       <p className="text-xs mb-2" style={{ color: "#8b8ba8" }}>
-        {NA_RISK_BASIS}, the same rule on every BDC page. A dashed badge marked &ldquo;est.&rdquo; rests on a catalog
-        estimate, not on a filing.
+        {NA_RISK_BASIS}, the same rule on every BDC page.
+        {catalogCount > 0 && " A dashed badge marked “est.” rests on a catalog estimate, not on a filing."}
       </p>
 
       {/* Table */}
@@ -217,7 +220,7 @@ export default function BDCsPage() {
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <span className="text-sm font-semibold" style={{ color: naColor }}>
-                          {bdc.nonAccrualRate == null ? "Unknown" : `${bdc.nonAccrualRate.toFixed(2)}%`}
+                          {formatNaRate(bdc)}
                         </span>
                         <DeltaChip delta={bdc.delta_na_pct} fmt={(v) => `${v >= 0 ? "+" : ""}${v.toFixed(2)}pp`} />
                       </div>
@@ -237,6 +240,14 @@ export default function BDCsPage() {
                       {bdc.asOf ?? <span style={{ color: "var(--ink-4)" }} title="Hand-compiled catalog figures, not parsed from filings">
                         catalog · {CATALOG_AS_OF_LABEL}
                       </span>}
+                      {bdc.filed && (
+                        <a href={bdc.filed.source.url} target="_blank" rel="noopener noreferrer"
+                          className="block text-[10px] mt-1 underline hover:text-white" style={{ color: "#8b8ba8" }}
+                          title={bdc.filed.source.title}
+                          aria-label={`${bdc.ticker} source: ${bdc.filed.source.title} (opens in a new tab)`}>
+                          source
+                        </a>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       <Link href={`/bdcs/${bdc.slug}`} className="text-sm font-medium hover:text-indigo-400 transition-colors text-white">
@@ -274,9 +285,13 @@ export default function BDCsPage() {
                     <td className="px-4 py-3 text-right text-sm" style={{ color: "#9ca3af" }}
                       title={bdc.companiesParsed
                         ? `Distinct portfolio companies in the ${bdc.asOf} filing (funded holdings; undrawn commitments left out)`
-                        : "Hand-entered catalog figure, not parsed from filings"}>
-                      {bdc.portfolioCompanies.toLocaleString()}
-                      {!bdc.companiesParsed && (
+                        : bdc.filed
+                          ? bdc.portfolioCompanies == null
+                            ? "We did not find a company count for this quarter"
+                            : `As reported for ${bdc.asOf}`
+                          : "Hand-entered catalog figure, not parsed from filings"}>
+                      {bdc.portfolioCompanies == null ? "Unknown" : bdc.portfolioCompanies.toLocaleString()}
+                      {!bdc.companiesParsed && !bdc.filed && (
                         <span className="block text-[10px] mt-0.5" style={{ color: "var(--ink-4)" }}>{CATALOG_NOT_PARSED}</span>
                       )}
                     </td>
@@ -290,8 +305,10 @@ export default function BDCsPage() {
 
       <p className="text-xs mt-4" style={{ color: "var(--ink-4)" }}>
         Data sourced from SEC Schedule of Investments filings and public BDC disclosures.
-        Rows dated &ldquo;catalog&rdquo; are hand-compiled figures ({CATALOG_AS_OF_LABEL}), not read from each filing — treat their
-        fair value, non-accrual, PIK and risk tier as approximate.
+        {filedCount > 0 && ` Rows marked “Company-reported” are BDCs whose filings we don’t parse: their figures are copied by hand from the
+        source linked in the row, and each BDC measures its non-accrual share its own way (hover the label for the basis).`}
+        {catalogCount > 0 && ` Rows dated “catalog” are hand-compiled figures (${CATALOG_AS_OF_LABEL}), not read from each filing — treat their
+        fair value, non-accrual, PIK and risk tier as approximate.`}
       </p>
     </div>
   );

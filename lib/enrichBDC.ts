@@ -8,18 +8,20 @@
 // We also surface the as-of date and Δ vs prior quarter, so the table can
 // show "as of YYYY-MM-DD" + green/red Δ chips.
 //
-// BDCs without usable parsed history keep their hand-compiled catalog figures.
-// Non-accrual and PIK are both labelled "catalog estimate (as of …)" so neither
-// reads as a number parsed from the filings.
+// BDCs without usable parsed history show the figures the BDC itself reported,
+// with their source and date (data/bdc_filed_figures.ts, kept by hand). Those
+// sources give no PIK rate or software share on this site's basis, so both are
+// unknown. A BDC with neither falls back to its hand-compiled catalog figures,
+// labelled "catalog estimate (as of …)".
 //
 // Since 2026-10-01 the company count and the software share are parsed too
 // (they were hand-typed: MAIN 189 companies, OTF 56.5% software): the count is
 // the latest quarter's distinct portfolio companies in the funded book
 // (bdcs_history n_companies, scripts/50) and the software share is the
-// "Software & IT" share of the latest book at cost (bdc_sector_exposure). A BDC
-// we do not parse keeps the catalog figures, labelled "catalog, not parsed".
+// "Software & IT" share of the latest book at cost (bdc_sector_exposure).
 
 import { bdcs, BDC } from "@/data/bdcs";
+import { bdcFiledFigures, type BDCFiledFigure } from "@/data/bdc_filed_figures";
 import { bdcsHistory, BDCQuarter } from "@/data/bdcs_history";
 import { bdcSectorExposure } from "@/data/bdc_sector_exposure";
 import { isReliable } from "@/lib/reliability";
@@ -39,11 +41,17 @@ export interface NonAccrualPublicationMetadata {
   na_publication_reason?: string;
 }
 
+export const COMPANY_REPORTED_STATUS = "company_reported";
+
 export function naPublicationDisplay(metadata: NonAccrualPublicationMetadata = {}) {
   const status = metadata.na_publication_status;
   if (status === CATALOG_ESTIMATE_STATUS) return {
     label: CATALOG_ESTIMATE_LABEL,
     description: metadata.na_publication_reason ?? CATALOG_ESTIMATE_REASON,
+  };
+  if (status === COMPANY_REPORTED_STATUS) return {
+    label: "Company-reported",
+    description: metadata.na_publication_reason ?? "Non-accrual share as the BDC reported it.",
   };
   if (status === "withheld_reconciliation") return {
     label: "Reconciliation pending",
@@ -64,18 +72,20 @@ export function naPublicationDisplay(metadata: NonAccrualPublicationMetadata = {
   return { label: "Basis not specified", description: "This snapshot does not supply non-accrual basis metadata." };
 }
 
-export interface BDCEnriched extends Omit<BDC, "nonAccrualRate" | "pikRate">, NonAccrualPublicationMetadata {
+export interface BDCEnriched extends Omit<BDC, "nonAccrualRate" | "pikRate" | "portfolioCompanies">, NonAccrualPublicationMetadata {
   nonAccrualRate: number | null;
   pikRate: number | null;
+  portfolioCompanies: number | null;
   pikRateLower?: number | null;
   pikRateUpper?: number | null;
   pikObservationCoveragePct?: number | null;
   pikPublicationStatus?: string;
   pikPublicationReason?: string;
   pikMetricVersion?: string | null;
-  asOf?: string;                  // 'YYYY-MM-DD' from parsed data
+  asOf?: string;                  // 'YYYY-MM-DD' of the parsed or company-reported figures
   parsed?: boolean;               // true if overlay values came from our parser
   catalogEstimate?: boolean;      // true if NA / PIK / FV are hand-compiled catalog figures
+  filed?: BDCFiledFigure;         // set when the figures are the company-reported ones
   delta_fv_b?: number | null;     // QoQ change in total_fv_b
   delta_na_pct?: number | null;   // QoQ change in na_pct_at_cost
   delta_pik_pct?: number | null;  // QoQ change in pik_pct_at_cost
@@ -138,6 +148,41 @@ function catalogEstimate(bdc: BDC): BDCEnriched {
   };
 }
 
+/** The BDC's own reported figures, for a BDC we do not parse. */
+function companyReported(bdc: BDC, filed: BDCFiledFigure): BDCEnriched {
+  const via = filed.via?.find((v) => v.covers.includes("non-accrual"));
+  const atFv = filed.naPctAtFairValue == null ? "" : `; ${filed.naPctAtFairValue}% at fair value`;
+  return {
+    ...bdc,
+    portfolioFairValue: filed.fairValueM / 1000,
+    nonAccrualRate: filed.naPctAtCost,
+    na_basis: "company_reported",
+    na_publication_status: COMPANY_REPORTED_STATUS,
+    na_publication_reason: `${filed.naPctAtCost}% at cost${atFv}. Share of ${filed.naBasis}. Read from ${via?.title ?? filed.source.title}; we don't parse this BDC's filings.`,
+    pikRate: null,
+    pikRateLower: null,
+    pikRateUpper: null,
+    pikObservationCoveragePct: null,
+    pikPublicationStatus: "unavailable",
+    pikPublicationReason: "We don't parse this BDC's filings, so we have no PIK rate for it.",
+    pikMetricVersion: null,
+    asOf: filed.asOf,
+    parsed: false,
+    catalogEstimate: false,
+    filed,
+    portfolioCompanies: filed.companies,
+    companiesParsed: false,
+    ...softwareFields(bdc),
+  };
+}
+
+/** The non-accrual rate as text: two decimals when we measured it, and only
+ *  the precision the BDC printed when it is the BDC's own figure. */
+export function formatNaRate(b: Pick<BDCEnriched, "nonAccrualRate" | "filed">): string {
+  if (b.nonAccrualRate == null) return "Unknown";
+  return b.filed ? `${b.nonAccrualRate}%` : `${b.nonAccrualRate.toFixed(2)}%`;
+}
+
 function parsedCompanies(row: BDCQuarter): number | null {
   const n = (row as BDCQuarter & { n_companies?: number | null }).n_companies;
   return typeof n === "number" && Number.isFinite(n) && n > 0 ? n : null;
@@ -148,15 +193,16 @@ function softwareFields(bdc: BDC) {
   return { softwareExposure: sw.pct, softwareParsed: sw.parsed, softwareAsOf: sw.asOf };
 }
 
-export function enrichBDC(bdc: BDC, hist: Map<string, BDCQuarter[]>): BDCEnriched {
+export function enrichBDC(bdc: BDC, hist: Map<string, BDCQuarter[]>, filed?: BDCFiledFigure): BDCEnriched {
+  const unparsed = () => (filed ? companyReported(bdc, filed) : catalogEstimate(bdc));
   const all = hist.get(bdc.ticker);
-  if (!all || all.length === 0) return catalogEstimate(bdc);
+  if (!all || all.length === 0) return unparsed();
   // Only quarters whose size parsed can stand in for the portfolio. An
   // unparsed quarter exports as 0, so taking it as "latest" would show the BDC
   // at $0.0B, and taking it as "prior" would make the QoQ change the whole
   // portfolio. ADS, MAIN, OCIC, OCSL, CCAP and BCRED each have such rows.
   const rows = all.filter(hasReportedSize);
-  if (rows.length === 0) return catalogEstimate(bdc);
+  if (rows.length === 0) return unparsed();
   const latest = rows[rows.length - 1] as BDCQuarter & NonAccrualPublicationMetadata;
   const prior = rows.length >= 2 ? rows[rows.length - 2] as BDCQuarter & NonAccrualPublicationMetadata : null;
   const comparableNaBasis = latest.na_basis === prior?.na_basis;
@@ -194,5 +240,5 @@ export function enrichBDC(bdc: BDC, hist: Map<string, BDCQuarter[]>): BDCEnriche
 
 export function enrichedBDCs(): BDCEnriched[] {
   const hist = indexHistory();
-  return bdcs.map((b) => enrichBDC(b, hist));
+  return bdcs.map((b) => enrichBDC(b, hist, bdcFiledFigures.find((f) => f.ticker === b.ticker)));
 }
