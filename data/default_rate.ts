@@ -671,7 +671,7 @@ export const defaultRateUniverse: DefaultRateUniverse[] = [
 ];
 
 export const defaultRateMeta = {
-  "generated": "2026-12-20",
+  "generated": "2026-12-31",
   "latest_period": "2026-09-30",
   "n_bdcs": 20
 } as const;

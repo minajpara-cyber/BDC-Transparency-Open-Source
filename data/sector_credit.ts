@@ -35,6 +35,5 @@ export const sectorCredit: SectorCredit[] = [
   { sector: "Media & Entertainment", period_end: "2026-09-30", n_positions: 293, total_cost_b: 8.438, debt_cost_b: 7.248, mark_coverage_pct: 99.342, pct_below_95: 5.14, pct_below_90: 3.80, pct_non_accrual: 1.42, pct_pik: 19.74 },
   { sector: "Materials & Chemicals", period_end: "2026-09-30", n_positions: 224, total_cost_b: 4.916, debt_cost_b: 4.628, mark_coverage_pct: 99.999, pct_below_95: 6.97, pct_below_90: 2.01, pct_non_accrual: 1.51, pct_pik: 9.11 },
   { sector: "Utilities & Energy", period_end: "2026-09-30", n_positions: 174, total_cost_b: 4.315, debt_cost_b: 3.632, mark_coverage_pct: 99.748, pct_below_95: 8.21, pct_below_90: 2.87, pct_non_accrual: 1.95, pct_pik: 4.40 },
-  { sector: "Real Estate", period_end: "2026-09-30", n_positions: 98, total_cost_b: 4.250, debt_cost_b: 4.028, mark_coverage_pct: 98.715, pct_below_95: 8.23, pct_below_90: 7.02, pct_non_accrual: 3.11, pct_pik: 20.92 },
-  { sector: "Unclassified", period_end: "2026-09-30", n_positions: 90, total_cost_b: 2.462, debt_cost_b: 0.520, mark_coverage_pct: 100.000, pct_below_95: 6.40, pct_below_90: 2.50, pct_non_accrual: 0.00, pct_pik: 2.65 }
+  { sector: "Real Estate", period_end: "2026-09-30", n_positions: 98, total_cost_b: 4.250, debt_cost_b: 4.028, mark_coverage_pct: 98.715, pct_below_95: 8.23, pct_below_90: 7.02, pct_non_accrual: 3.11, pct_pik: 20.92 }
 ];

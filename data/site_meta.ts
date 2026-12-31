@@ -36,8 +36,8 @@ export const siteMeta = {
     "RWAY": "2026-09-30",
     "TSLX": "2026-09-30"
   },
-  "release_id": "bdc-a602a18164d13f50af57db63",
-  "generated_at": "2026-12-20",
-  "checked_at": "2026-12-20T14:07:29-05:00",
+  "release_id": "bdc-9ffabf10a6e6d7a8cb5deedc",
+  "generated_at": "2026-12-31",
+  "checked_at": "2026-12-31T12:39:32-05:00",
   "validation_scope": "Automated consistency checks: data files well-formed and consistent, database invariants, and each BDC's latest book against the filing's reported total investments. Not an independent audit of every loan or event."
 };
